@@ -39,8 +39,7 @@ export const VIDEOS = {
     '/assets/videos/Drushika%20Imperial%20Walkthrough_%20Discover%20Luxurious%20Living%20in%20the%20Heart%20of%20Indore1.mp4',
   heera:
     '/assets/videos/The%20Heera%20Residency%20Walkthrough%20Premium%20Plotted%20Living%20at%20Super%20Corridor%20Indore%20Drushika%20Group.mp4',
-  vrindavan:
-    '/assets/videos/Drushika%20Vrindavan%20Walkthrough%20_%20Where%20Devotion%20Meets%20Lifestyle%20_%20Premium%20Plots%20in%20Indore.mp4',
+  vrindavan: '/assets/videos/vrindavan-hd.mp4',
   ayodhyapuram: '/assets/videos/Ayodhyapuram%20Walkthrough.mp4',
 } as const;
 
@@ -190,9 +189,9 @@ export const PROJECTS: ProjectItem[] = [
     rera: 'P-IND-25-6026',
     href: '/projects/drushika-vrindavan',
     ctaLabel: 'Explore Drushika Vrindavan ↗',
-    videoSrc: `${VIDEOS.vrindavan}#t=3`,
+    videoSrc: VIDEOS.vrindavan,
     posterSrc: POSTERS.vrindavan,
-    videoLabel: 'Drushika Vrindavan 4K walkthrough',
+    videoLabel: 'Drushika Vrindavan Full HD walkthrough',
     youtubeId: 'wiHKKx0L2ns',
     youtubeTitle: 'Drushika Vrindavan Walkthrough | Where Devotion Meets Lifestyle | Premium Plots in Indore',
     rowClass: 'pj-i pj5',
@@ -353,6 +352,73 @@ export const TESTIMONIALS = [
     role: 'Real Estate Investor',
   },
 ] as const;
+
+export const HERO_CLIPS = [
+  {
+    videoSrc: VIDEOS.premium,
+    posterSrc: POSTERS.heroPremium,
+    title: 'Drushika Premium',
+  },
+  {
+    videoSrc: VIDEOS.imperial,
+    posterSrc: POSTERS.imperial,
+    title: 'Drushika Imperial',
+  },
+  {
+    videoSrc: VIDEOS.ayodhyapuram,
+    posterSrc: POSTERS.ayodhyapuram,
+    title: 'Drushika Ayodhyapuram',
+  },
+] as const;
+
+export const STATEMENT =
+  'Excellence is not just an aspiration — it is a legacy shaped by vision, integrity, and precision. Every project is thoughtfully designed to combine modern aesthetics with enduring quality, creating spaces that elevate lifestyles and stand the test of time.';
+
+export const TRUST_SCENES = [
+  {
+    tab: 'RERA',
+    title: 'RERA-registered projects',
+    description: 'RERA Approved Development.',
+  },
+  {
+    tab: 'Titles',
+    title: 'Clear titles',
+    description: 'Clear titles & legally compliant layouts.',
+  },
+  {
+    tab: 'Township',
+    title: 'Well-planned gated township',
+    description: 'Multiple plot size options (800–2000 sq ft).',
+  },
+  {
+    tab: 'Planning',
+    title: 'Strong project planning',
+    description: 'Long-term durability & infrastructure focus.',
+  },
+  {
+    tab: 'Location',
+    title: 'Prime Super Corridor location',
+    description: 'Excellent connectivity to IT hubs, TCS, SEZ & key city zones.',
+  },
+] as const;
+
+export const PROC_PAIRS: ReadonlyArray<[string, string]> = [
+  ['/images/story3.jpg', '/images/article1.jpg'],
+  ['/assets/amenities/internal-concrete-roads.webp', '/images/story2.jpg'],
+  ['/images/article3.jpg', '/assets/amenities/childrens-play-area.webp'],
+  ['/images/story1.jpg', '/images/article2.jpg'],
+  ['/assets/amenities/landscaped-gardens.webp', '/images/article1.jpg'],
+];
+
+export const CONTACT = {
+  phones: ['+91-9111928668', '+91-9111928669'],
+  whatsapp: '919111928668',
+  email: 'info@drushikarealestate.com',
+  address: '17, Tigaria Badshah, Super Corridor, Indore, Madhya Pradesh, 453112',
+  gstin: '23GVVPS9568F2ZH',
+  facebook: 'https://www.facebook.com/drushika.realestate/',
+  instagram: 'https://www.instagram.com/drushika.realestate/',
+} as const;
 
 export const BLOG_CATEGORIES = [
   'Plot Buying Guide',

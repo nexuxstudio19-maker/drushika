@@ -32,10 +32,24 @@ export function YouTubeEmbed({
         <video
           controls
           playsInline
-          preload="metadata"
+          preload="auto"
           poster={posterSrc}
           src={fallbackVideoSrc}
           aria-label={title}
+          onLoadedMetadata={(e) => {
+            const vid = e.currentTarget;
+            const hashIdx = fallbackVideoSrc.indexOf('#t=');
+            if (hashIdx !== -1) {
+              const offset = Number.parseFloat(fallbackVideoSrc.slice(hashIdx + 3)) || 0;
+              if (offset > 0 && vid.currentTime < offset - 0.5) {
+                try {
+                  vid.currentTime = offset;
+                } catch {
+                  // Ignore seek errors
+                }
+              }
+            }
+          }}
         />
       ) : activated ? (
         <iframe

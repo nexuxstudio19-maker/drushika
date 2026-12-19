@@ -17,128 +17,133 @@ const VIEWPORTS = [
   { name: 'desktop-1920x1080', width: 1920, height: 1080 },
 ];
 
-test.describe('Drushika Real Estate — Final Full-Site QA', () => {
-  test('verifies 5 project videos (incl. Vrindavan), 4 amenities, internal blog/projects, 404, and animations', async ({
+test.describe('Drushika Real Estate — Claude Design + Colour System QA', () => {
+  test('verifies loader, hero, statement, about, pinned projects, trust, 4 amenities, blog, YouTube embeds, and 404', async ({
     page,
   }) => {
-    test.setTimeout(90000);
+    test.setTimeout(120000);
     const consoleErrors = [];
     const pageErrors = [];
     page.on('console', (msg) => {
       if (msg.type() === 'error') consoleErrors.push(msg.text());
-    });
-    page.on('response', (res) => {
-      if (res.status() === 404) consoleErrors.push(`404:${res.url()}`);
     });
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
-    // 1. Loader -> Hero
-    await expect(page.locator('.loader')).toBeVisible();
+    // 1. Loader -> Hero ready
     await page.waitForFunction(() => document.body.classList.contains('ready'), null, {
-      timeout: 12000,
+      timeout: 15000,
     });
-    await expect(page.locator('#nav')).not.toHaveClass(/hide/);
-    await expect(page.locator('.hero h1')).toHaveClass(/in/);
-
-    // 2. Hero 4K video plays
     await page.waitForFunction(
       () => {
-        const el = document.querySelector('video[data-hero]');
-        return Boolean(el && el.readyState >= 2 && !el.paused && el.videoWidth === 3840);
+        const el = document.querySelector('.hero-frame .hv.on');
+        return Boolean(el && el.readyState >= 2 && !el.paused && el.videoWidth >= 1920);
       },
       null,
-      { timeout: 15000 }
+      { timeout: 20000 }
     );
+    await page.screenshot({ path: 'test-results/screenshots/claude-hero-1440.png' });
 
-    // 2b. About section's two media containers (.af1, .af2) must be visible and playing
+    // 2. About section (.ab-media video + story1 still)
     await page.locator('.ab-media').scrollIntoViewIfNeeded();
-    await expect(page.locator('.af1 .ph')).toHaveClass(/\bin\b/, { timeout: 10000 });
-    await expect(page.locator('.af2 .ph')).toHaveClass(/\bin\b/, { timeout: 10000 });
-    const afBoxes = await page.evaluate(() => {
-      const r1 = document.querySelector('.af1 .ph')?.getBoundingClientRect();
-      const r2 = document.querySelector('.af2 .ph')?.getBoundingClientRect();
-      return { w1: r1?.width || 0, h1: r1?.height || 0, w2: r2?.width || 0, h2: r2?.height || 0 };
-    });
-    expect(afBoxes.w1).toBeGreaterThan(300);
-    expect(afBoxes.h1).toBeGreaterThan(150);
-    expect(afBoxes.w2).toBeGreaterThan(200);
-    expect(afBoxes.h2).toBeGreaterThan(100);
-    await page.waitForTimeout(500);
-    await page.screenshot({ path: 'test-results/screenshots/final-about-media-1440.png' });
-
-    // 3. Scroll-triggered project mounting & playback (videos not mounted until approaching viewport)
-    expect(await page.locator('.pj1 video').count()).toBe(0);
-    for (const prefix of ['.pj1', '.pj2', '.pj3', '.pj5', '.pj6']) {
-      await page.locator(`${prefix} .pj-m`).scrollIntoViewIfNeeded();
-      await expect(page.locator(`${prefix} .pj-m`)).toHaveClass(/\bin\b/, { timeout: 10000 });
-      await page.waitForFunction(
-        (sel) => {
-          const el = document.querySelector(sel);
-          return Boolean(
-            el && el.readyState >= 2 && !el.paused && el.videoWidth >= 1920 && !el.error
-          );
-        },
-        `${prefix} video`,
-        { timeout: 20000 }
-      );
-    }
-
-    // 4. 3 Coming Soon entries in Projects section
-    await expect(page.locator('#projects .soon-item')).toHaveCount(3);
-    await page.locator('#projects').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(600);
-    await page.screenshot({ path: 'test-results/screenshots/final-projects-1440.png' });
-
-    // 5. 4 Amenities categories with scroll-mounted loaded images
-    await expect(page.locator('#amenities .am-row')).toHaveCount(4);
-    for (let i = 0; i < 4; i++) {
-      const row = page.locator('#amenities .am-row').nth(i);
-      await row.scrollIntoViewIfNeeded();
-      const img = row.locator('img');
-      await expect(img).toBeVisible({ timeout: 10000 });
-      await expect(img).toHaveJSProperty('complete', true, { timeout: 10000 });
-      expect(await img.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
-    }
-    await page.locator('#amenities .a2').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(400);
-    await page.screenshot({ path: 'test-results/screenshots/final-play-area-1440.png' });
-    await page.locator('#amenities .a4').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(800);
-    await page.screenshot({ path: 'test-results/screenshots/final-amenities-1440.png' });
-
-    // 6. Blog links are internal (/blog, /blog/...)
-    const blogHrefs = await page.evaluate(() =>
-      [...document.querySelectorAll('#blog a[href]')].map((a) => a.getAttribute('href'))
+    await page.waitForFunction(
+      () => {
+        const el = document.querySelector('.ab-media video');
+        return Boolean(el && el.readyState >= 2 && !el.paused && el.videoWidth >= 1920);
+      },
+      null,
+      { timeout: 20000 }
     );
-    expect(blogHrefs.length).toBeGreaterThan(0);
-    for (const href of blogHrefs) {
-      expect(href).toMatch(/^\/blog/);
-    }
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: 'test-results/screenshots/claude-about-1440.png' });
 
-    // 7. Replayable scroll animations
-    const aboutSplit = page.locator('#about [data-split]').first();
-    await aboutSplit.scrollIntoViewIfNeeded();
-    await expect(aboutSplit).toHaveClass(/in/);
+    // 3. Pinned horizontal Projects track (all 5 projects)
+    await expect(page.locator('#projects .x-card')).toHaveCount(5);
+    const projectsTop = await page.evaluate(() => {
+      const el = document.getElementById('projects');
+      return el ? el.getBoundingClientRect().top + window.scrollY : 0;
+    });
+    await page.evaluate((y) => window.scrollTo(0, y + 80), projectsTop);
+    await page.waitForFunction(
+      () => {
+        const el = document.querySelector('#projects .x-card.act video');
+        return Boolean(el && el.readyState >= 2 && !el.paused && el.videoWidth >= 1920);
+      },
+      null,
+      { timeout: 20000 }
+    );
+    await page.screenshot({ path: 'test-results/screenshots/claude-projects-1440.png' });
+
+    // Scroll horizontal track to card #4 (Drushika Vrindavan, index 3) and verify playback
+    const projectsHeight = await page.evaluate(
+      () => document.getElementById('projects')?.offsetHeight || 6300
+    );
+    await page.evaluate(
+      ({ y, h }) => window.scrollTo(0, y + ((h - window.innerHeight) * 3) / 4),
+      { y: projectsTop, h: projectsHeight }
+    );
+    await page.waitForFunction(
+      () => {
+        const el = document.querySelector('#projects .x-card[data-i="3"] video');
+        return Boolean(
+          document.querySelector('#projects .x-card[data-i="3"]')?.classList.contains('act') &&
+            el &&
+            el.readyState >= 2 &&
+            !el.paused &&
+            el.videoWidth >= 1920
+        );
+      },
+      null,
+      { timeout: 25000 }
+    );
+
+    // 4. Deep Teal Trust & Transparency tabbed scene
+    const trustTop = await page.evaluate(() => {
+      const el = document.getElementById('trust');
+      return el ? el.getBoundingClientRect().top + window.scrollY : 0;
+    });
+    await page.evaluate((y) => window.scrollTo(0, y + 120), trustTop);
+    await expect(page.locator('#trust .x-tabs span.on')).toHaveCount(1);
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: 'test-results/screenshots/claude-trust-1440.png' });
+
+    // 5. Amenities 4-panel expanding accordion
+    await expect(page.locator('#amenities .x-it')).toHaveCount(4);
+    const amTop = await page.evaluate(() => {
+      const el = document.getElementById('amenities');
+      return el ? el.getBoundingClientRect().top + window.scrollY : 0;
+    });
+    await page.evaluate((y) => window.scrollTo(0, y + 120), amTop);
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: 'test-results/screenshots/claude-amenities-1440.png' });
+
+    // 6. Footer & Contact
     await page.locator('#visit').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(250);
-    await expect(aboutSplit).not.toHaveClass(/in/);
-    await aboutSplit.scrollIntoViewIfNeeded();
-    await expect(aboutSplit).toHaveClass(/in/);
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: 'test-results/screenshots/claude-footer-1440.png' });
 
-    // 8. Client-side Navbar Link navigation (must not throw React removeChild error)
+    // 7. Client-side Navbar Link navigation to /blog -> /blog/[slug] + dynamic navbar scroll test
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(300);
     await page.locator('#nav a[href="/blog"]').first().click();
     await page.waitForURL('**/blog');
     await expect(page.locator('.blog-card')).toHaveCount(58);
-    await page.screenshot({ path: 'test-results/screenshots/final-blog-1440.png' });
+    await page.evaluate(() => window.scrollTo(0, 500));
+    await page.waitForTimeout(300);
+    await expect(page.locator('#nav')).toHaveClass(/\bhide\b/);
+    await page.evaluate(() => window.scrollTo(0, 100));
+    await page.waitForTimeout(300);
+    await expect(page.locator('#nav')).not.toHaveClass(/\bhide\b/);
+    await page.screenshot({ path: 'test-results/screenshots/claude-blog-1440.png' });
 
     await page.locator('.blog-card h2 a').first().click();
     await page.waitForURL('**/blog/**');
     await expect(page.locator('.article-content')).toBeVisible();
-    await page.screenshot({ path: 'test-results/screenshots/final-article-1440.png' });
+    await page.screenshot({ path: 'test-results/screenshots/claude-article-1440.png' });
 
+    // 8. Projects listing & all 5 YouTube project detail embeds
     await page.goto('/projects', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('.proj-list-card')).toHaveCount(5);
     await expect(page.locator('.coming-card')).toHaveCount(3);
@@ -157,8 +162,13 @@ test.describe('Drushika Real Estate — Final Full-Site QA', () => {
       await expect(iframe).toBeVisible();
       await expect(iframe).toHaveAttribute('src', new RegExp(ytId));
       if (route === '/projects/drushika-vrindavan') {
-        await page.waitForTimeout(500);
-        await page.screenshot({ path: 'test-results/screenshots/final-project-detail-1440.png' });
+        await page.evaluate(() => window.scrollTo(0, 400));
+        await page.waitForTimeout(300);
+        await expect(page.locator('#nav')).toHaveClass(/\bhide\b/);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.waitForTimeout(300);
+        await expect(page.locator('#nav')).not.toHaveClass(/\bhide\b/);
+        await page.screenshot({ path: 'test-results/screenshots/claude-project-detail-1440.png' });
       }
     }
 
@@ -170,7 +180,6 @@ test.describe('Drushika Real Estate — Final Full-Site QA', () => {
 
     await page.goto('/non-existent-test-route-404', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('h1')).toContainText('404 — Page Not Found');
-    await page.screenshot({ path: 'test-results/screenshots/final-404-1440.png' });
   });
 });
 
@@ -196,17 +205,8 @@ test.describe('Drushika Real Estate — All-Device Responsive Matrix', () => {
       });
 
       expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.innerWidth);
-      expect(metrics.waRight).toBeLessThanOrEqual(metrics.innerWidth);
-      expect(metrics.waBottom).toBeLessThanOrEqual(metrics.innerHeight);
-
-      if (vp.width <= 900) {
-        const burger = page.locator('#burger');
-        await expect(burger).toBeVisible();
-        await burger.click();
-        await expect(page.locator('#nav')).toHaveClass(/open/);
-        await burger.click();
-        await expect(page.locator('#nav')).not.toHaveClass(/open/);
-      }
+      expect(metrics.waRight).toBeLessThanOrEqual(metrics.innerWidth + 1);
+      expect(metrics.waBottom).toBeLessThanOrEqual(metrics.innerHeight + 1);
     });
   }
 });

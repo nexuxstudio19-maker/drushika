@@ -21,6 +21,58 @@ export function Navbar({ initialVisible = false }: { initialVisible?: boolean })
   }, [menuOpen]);
 
   useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+
+    let lastY = window.scrollY;
+    let ticking = false;
+    const THRESHOLD = 10;
+
+    const updateNavOnScroll = () => {
+      ticking = false;
+      const y = window.scrollY;
+      nav.classList.toggle('bg', y > 30);
+
+      if (menuOpen) {
+        nav.classList.remove('hide');
+        return;
+      }
+      if (y <= 12) {
+        nav.classList.remove('hide');
+        lastY = y;
+        return;
+      }
+      const delta = y - lastY;
+      if (Math.abs(delta) < THRESHOLD) return;
+      if (delta > 0 && y > 90) {
+        nav.classList.add('hide');
+        setDropdownOpen(false);
+      } else if (delta < 0) {
+        nav.classList.remove('hide');
+      }
+      lastY = y;
+    };
+
+    const scheduleScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateNavOnScroll);
+      }
+    };
+
+    const handleFocusIn = () => nav.classList.remove('hide');
+
+    updateNavOnScroll();
+    window.addEventListener('scroll', scheduleScroll, { passive: true });
+    nav.addEventListener('focusin', handleFocusIn);
+
+    return () => {
+      window.removeEventListener('scroll', scheduleScroll);
+      nav.removeEventListener('focusin', handleFocusIn);
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
     const handleDocClick = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setDropdownOpen(false);

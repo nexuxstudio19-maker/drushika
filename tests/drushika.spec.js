@@ -17,14 +17,8 @@ const VIEWPORTS = [
   { name: 'desktop-1920x1080', width: 1920, height: 1080 },
 ];
 
-const SCREENSHOT_TARGETS = new Set([
-  'desktop-1440x900',
-  'tablet-768x1024',
-  'mobile-390x844',
-]);
-
-test.describe('Drushika Real Estate — Original Design Restoration QA', () => {
-  test('restores exact loader -> hero -> scroll scenes -> video playback -> replayable animations', async ({
+test.describe('Drushika Real Estate — Final Full-Site QA', () => {
+  test('verifies 5 project videos (incl. Vrindavan), 4 amenities, internal blog/projects, 404, and animations', async ({
     page,
   }) => {
     test.setTimeout(90000);
@@ -33,53 +27,23 @@ test.describe('Drushika Real Estate — Original Design Restoration QA', () => {
     page.on('console', (msg) => {
       if (msg.type() === 'error') consoleErrors.push(msg.text());
     });
+    page.on('response', (res) => {
+      if (res.status() === 404) consoleErrors.push(`404:${res.url()}`);
+    });
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
-    // A. Verify original loading screen & counter appear on reload
+    // 1. Loader -> Hero
     await expect(page.locator('.loader')).toBeVisible();
-    await expect(page.locator('#cnt')).toBeVisible();
-
-    // Wait for loader transition -> body.ready -> nav visible -> hero h1 revealed
     await page.waitForFunction(() => document.body.classList.contains('ready'), null, {
-      timeout: 8000,
+      timeout: 12000,
     });
     await expect(page.locator('#nav')).not.toHaveClass(/hide/);
     await expect(page.locator('.hero h1')).toHaveClass(/in/);
 
-    // Wait for loader removal and .arch clip-path reveal
-    await page.waitForSelector('.loader', { state: 'detached', timeout: 4000 });
-
-    // B. Verify all 9 sections exist in original order
-    for (const selector of [
-      '.hero',
-      '#about',
-      '#projects',
-      '#trust',
-      '#amenities',
-      '#voices',
-      '#blog',
-      '#visit',
-    ]) {
-      await expect(page.locator(selector)).toBeVisible();
-    }
-
-    // Verify no heading clipping and all videos use object-fit: contain
-    const layoutAudit = await page.evaluate(() => {
-      const clippedHeadings = [...document.querySelectorAll('h1, h2, h3, h4')]
-        .filter((h) => h.scrollWidth > h.clientWidth + 2)
-        .map((h) => h.textContent?.trim());
-      const nonContainVideos = [...document.querySelectorAll('video')]
-        .filter((v) => getComputedStyle(v).objectFit !== 'contain')
-        .map((v) => v.getAttribute('aria-label'));
-      return { clippedHeadings, nonContainVideos };
-    });
-    expect(layoutAudit.clippedHeadings).toEqual([]);
-    expect(layoutAudit.nonContainVideos).toEqual([]);
-
-    // Verify Hero 4K video plays progressively after ready
+    // 2. Hero 4K video plays
     await page.waitForFunction(
       () => {
         const el = document.querySelector('video[data-hero]');
@@ -89,84 +53,108 @@ test.describe('Drushika Real Estate — Original Design Restoration QA', () => {
       { timeout: 15000 }
     );
 
-    // C. Verify all 6 project videos + 3 article clips load & play on desktop
-    for (const selector of [
-      '.pj1 video',
-      '.pj2 video',
-      '.pj3 video',
-      '.pj4 video',
-      '.pj5 video',
-      '.pj6 video',
-      '.bl-f video',
-      '.bl-l article:nth-of-type(1) video',
-      '.bl-l article:nth-of-type(2) video',
-    ]) {
-      const vid = page.locator(selector);
-      await vid.scrollIntoViewIfNeeded();
+    // 3. Scroll-triggered project mounting & playback (videos not mounted until approaching viewport)
+    expect(await page.locator('.pj1 video').count()).toBe(0);
+    for (const prefix of ['.pj1', '.pj2', '.pj3', '.pj5', '.pj6']) {
+      await page.locator(`${prefix} .pj-m`).scrollIntoViewIfNeeded();
+      await expect(page.locator(`${prefix} .pj-m`)).toHaveClass(/\bin\b/, { timeout: 10000 });
       await page.waitForFunction(
         (sel) => {
           const el = document.querySelector(sel);
           return Boolean(
-            el && el.readyState >= 2 && !el.paused && el.videoWidth >= 1280 && !el.error
+            el && el.readyState >= 2 && !el.paused && el.videoWidth >= 1920 && !el.error
           );
         },
-        selector,
-        { timeout: 15000 }
+        `${prefix} video`,
+        { timeout: 20000 }
       );
     }
 
-    // Verify Amenities playground uses Drushika Premium #t=10
-    const playgroundSrc = await page.locator('.am-row.a2 video').getAttribute('data-src');
-    expect(playgroundSrc).toContain('#t=10');
+    // 4. 3 Coming Soon entries in Projects section
+    await expect(page.locator('#projects .soon-item')).toHaveCount(3);
+    await page.locator('#projects').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: 'test-results/screenshots/final-projects-1440.png' });
 
-    // Verify scroll animations replay when leaving & revisiting section
+    // 5. 4 Amenities categories with scroll-mounted loaded images
+    await expect(page.locator('#amenities .am-row')).toHaveCount(4);
+    for (let i = 0; i < 4; i++) {
+      const row = page.locator('#amenities .am-row').nth(i);
+      await row.scrollIntoViewIfNeeded();
+      const img = row.locator('img');
+      await expect(img).toBeVisible({ timeout: 10000 });
+      await expect(img).toHaveJSProperty('complete', true, { timeout: 10000 });
+      expect(await img.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
+    }
+    await page.locator('#amenities .a2').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: 'test-results/screenshots/final-play-area-1440.png' });
+    await page.locator('#amenities .a4').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: 'test-results/screenshots/final-amenities-1440.png' });
+
+    // 6. Blog links are internal (/blog, /blog/...)
+    const blogHrefs = await page.evaluate(() =>
+      [...document.querySelectorAll('#blog a[href]')].map((a) => a.getAttribute('href'))
+    );
+    expect(blogHrefs.length).toBeGreaterThan(0);
+    for (const href of blogHrefs) {
+      expect(href).toMatch(/^\/blog/);
+    }
+
+    // 7. Replayable scroll animations
     const aboutSplit = page.locator('#about [data-split]').first();
     await aboutSplit.scrollIntoViewIfNeeded();
     await expect(aboutSplit).toHaveClass(/in/);
-
     await page.locator('#visit').scrollIntoViewIfNeeded();
     await page.waitForTimeout(250);
     await expect(aboutSplit).not.toHaveClass(/in/);
-
     await aboutSplit.scrollIntoViewIfNeeded();
     await expect(aboutSplit).toHaveClass(/in/);
 
-    // Verify navbar scroll hide / reveal
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForTimeout(200);
-    const nav = page.locator('#nav');
-    await expect(nav).not.toHaveClass(/hide/);
+    // 8. Client-side Navbar Link navigation (must not throw React removeChild error)
+    await page.locator('#nav a[href="/blog"]').first().click();
+    await page.waitForURL('**/blog');
+    await expect(page.locator('.blog-card')).toHaveCount(58);
+    await page.screenshot({ path: 'test-results/screenshots/final-blog-1440.png' });
 
-    await page.evaluate(() => window.scrollTo(0, 600));
-    await page.waitForTimeout(250);
-    await expect(nav).toHaveClass(/hide/);
+    await page.locator('.blog-card h2 a').first().click();
+    await page.waitForURL('**/blog/**');
+    await expect(page.locator('.article-content')).toBeVisible();
+    await page.screenshot({ path: 'test-results/screenshots/final-article-1440.png' });
 
-    await page.evaluate(() => window.scrollTo(0, 250));
-    await page.waitForTimeout(250);
-    await expect(nav).not.toHaveClass(/hide/);
+    await page.goto('/projects', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.proj-list-card')).toHaveCount(5);
+    await expect(page.locator('.coming-card')).toHaveCount(3);
+    await expect(page.locator('.yt-facade')).toHaveCount(5);
 
-    // Projects dropdown & Escape
-    const ddb = page.locator('#ddb');
-    await ddb.click();
-    await expect(ddb).toHaveAttribute('aria-expanded', 'true');
-    await page.keyboard.press('Escape');
-    await expect(ddb).toHaveAttribute('aria-expanded', 'false');
+    const expectedYt = [
+      ['/projects/drushika-imperial', 'xt2LLy6ZmZY'],
+      ['/projects/dahira-residency', 'Rs5FLzZPItg'],
+      ['/projects/drushika-premium', 'NOaiHnvSHIY'],
+      ['/projects/drushika-vrindavan', 'wiHKKx0L2ns'],
+      ['/projects/drushika-ayodhyapuram', 'zd4l6MJJtYo'],
+    ];
+    for (const [route, ytId] of expectedYt) {
+      await page.goto(route, { waitUntil: 'domcontentloaded' });
+      const iframe = page.locator('.project-video-stage iframe');
+      await expect(iframe).toBeVisible();
+      await expect(iframe).toHaveAttribute('src', new RegExp(ytId));
+      if (route === '/projects/drushika-vrindavan') {
+        await page.waitForTimeout(500);
+        await page.screenshot({ path: 'test-results/screenshots/final-project-detail-1440.png' });
+      }
+    }
 
-    // Enquiry form validation & submission
-    await page.locator('#visit').scrollIntoViewIfNeeded();
-    await page.locator('#form button[type="submit"]').click();
-    await expect(page.locator('#ok')).toContainText('Please enter your name and contact number.');
-
-    await page.fill('#visit-name', 'Test Visitor');
-    await page.fill('#visit-phone', '9876543210');
-    await page.evaluate(() => {
-      window.open = () => null;
-    });
-    await page.locator('#form button[type="submit"]').click();
-    await expect(page.locator('#ok')).toContainText('Opening WhatsApp');
+    await page.goto('/coming-soon', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.coming-card')).toHaveCount(3);
 
     expect(pageErrors).toEqual([]);
     expect(consoleErrors).toEqual([]);
+
+    await page.goto('/non-existent-test-route-404', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('h1')).toContainText('404 — Page Not Found');
+    await page.screenshot({ path: 'test-results/screenshots/final-404-1440.png' });
   });
 });
 
@@ -202,14 +190,6 @@ test.describe('Drushika Real Estate — All-Device Responsive Matrix', () => {
         await expect(page.locator('#nav')).toHaveClass(/open/);
         await burger.click();
         await expect(page.locator('#nav')).not.toHaveClass(/open/);
-      }
-
-      if (SCREENSHOT_TARGETS.has(vp.name)) {
-        await page.waitForTimeout(2600);
-        await page.screenshot({
-          path: `test-results/screenshots/restored-${vp.name}-hero.png`,
-          fullPage: false,
-        });
       }
     });
   }

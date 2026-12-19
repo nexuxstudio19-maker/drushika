@@ -1,10 +1,12 @@
+import Link from 'next/link';
 import { SubscribeForm, VisitEnquiryForm } from '@/components/ContactForms';
 import { MotionAndVideoRuntime } from '@/components/MotionAndVideoRuntime';
 import { Navbar } from '@/components/Navbar';
+import { ScrollMediaFrame } from '@/components/ScrollMediaFrame';
 import {
-  ARTICLES,
+  AMENITIES,
   BLOG_CATEGORIES,
-  FEATURED_ARTICLE,
+  COMING_SOON_PROJECTS,
   POSTERS,
   PROJECTS,
   RERA_RECORDS,
@@ -12,8 +14,13 @@ import {
   USPS,
   VIDEOS,
 } from '@/data/site';
+import { formatPostDate, getAllPosts } from '@/lib/blog';
 
 export default function HomePage() {
+  const posts = getAllPosts();
+  const featuredPost = posts[0];
+  const recentPosts = posts.slice(1, 3);
+
   return (
     <>
       <a className="skip-link" href="#top">
@@ -62,7 +69,7 @@ export default function HomePage() {
                 muted
                 loop
                 playsInline
-                preload="none"
+                preload="metadata"
                 poster={POSTERS.heroPremium}
                 data-src={VIDEOS.premium}
                 data-hero
@@ -98,35 +105,21 @@ export default function HomePage() {
 
           <div className="ab-media">
             <figure className="af af1">
-              <div className="ph clip">
-                <div className="pi">
-                  <video
-                    muted
-                    loop
-                    playsInline
-                    preload="none"
-                    poster={POSTERS.heera}
-                    data-src={VIDEOS.heera}
-                    aria-label="The Heera Residency Super Corridor plotted development walkthrough"
-                  />
-                </div>
-              </div>
-              <figcaption>The Heera Residency · Super Corridor walkthrough</figcaption>
+              <ScrollMediaFrame
+                mediaType="video"
+                src={VIDEOS.heera}
+                posterSrc={POSTERS.heera}
+                alt="Dahira Residency Super Corridor plotted development walkthrough"
+              />
+              <figcaption>Dahira Residency · Super Corridor walkthrough</figcaption>
             </figure>
             <figure className="af af2">
-              <div className="ph clip">
-                <div className="pi">
-                  <video
-                    muted
-                    loop
-                    playsInline
-                    preload="none"
-                    poster={POSTERS.ayodhyapuram}
-                    data-src={VIDEOS.ayodhyapuram}
-                    aria-label="Drushika Ayodhyapuram Sanwer Road plotted development walkthrough"
-                  />
-                </div>
-              </div>
+              <ScrollMediaFrame
+                mediaType="video"
+                src={VIDEOS.ayodhyapuram}
+                posterSrc={POSTERS.ayodhyapuram}
+                alt="Drushika Ayodhyapuram Sanwer Road plotted development walkthrough"
+              />
               <figcaption>Drushika Ayodhyapuram · Sanwer Road walkthrough</figcaption>
             </figure>
           </div>
@@ -192,9 +185,9 @@ export default function HomePage() {
                 <a className="solid inv" href="#visit">
                   Book a site visit
                 </a>
-                <a className="ul" href="#projects">
+                <Link className="ul" href="/projects">
                   See our projects
-                </a>
+                </Link>
               </p>
             </div>
             <ul className="rv">
@@ -216,7 +209,7 @@ export default function HomePage() {
             </div>
             <p className="rv">
               Drushika Real Estate develops gated plotted townships in and around Indore’s Super
-              Corridor. Six plotted projects, each a well-planned gated township.
+              Corridor. Explore our five active plotted developments and three upcoming communities.
             </p>
           </div>
 
@@ -229,19 +222,22 @@ export default function HomePage() {
             <ProjectArticle project={PROJECTS[2]} />
           </div>
 
-          <div className="pj-row c">
-            <ProjectArticle project={PROJECTS[3]} />
-          </div>
-
           <div className="pj-row d">
+            <ProjectArticle project={PROJECTS[3]} />
             <ProjectArticle project={PROJECTS[4]} />
-            <ProjectArticle project={PROJECTS[5]} />
           </div>
 
-          <p className="soonl rv">
-            <b>COMING SOON</b>Drushika Swarnabhoomi · Drushika Utsavbhoomi · Prem Vihar By
-            Drushika
-          </p>
+          <div className="soon-wrap rv">
+            <small className="lab">UPCOMING PROJECTS · COMING SOON</small>
+            <div className="soon-grid">
+              {COMING_SOON_PROJECTS.map((item) => (
+                <Link className="soon-item" href={item.href} key={item.name}>
+                  <span className="soon-badge">COMING SOON</span>
+                  <strong>{item.name}</strong>
+                </Link>
+              ))}
+            </div>
+          </div>
         </section>
 
         <section className="tr" id="trust" data-name="Trust">
@@ -298,14 +294,9 @@ export default function HomePage() {
                 <p className="tr-note">
                   Search any number on the official Madhya Pradesh RERA portal and confirm the
                   project and promoter names match.{' '}
-                  <a
-                    className="ul"
-                    href="https://www.drushikarealestate.com/plot-buying-guide/how-to-verify-mp-rera-number/"
-                    target="_blank"
-                    rel="noopener"
-                  >
+                  <Link className="ul" href="/blog/how-to-verify-mp-rera-number">
                     How to verify ↗
-                  </a>
+                  </Link>
                 </p>
                 <p className="btns">
                   <a className="solid inv" href="#visit">
@@ -315,31 +306,21 @@ export default function HomePage() {
               </div>
             </div>
             <div className="tr-r">
-              <figure className="ph clip tr-v">
-                <div className="pi">
-                  <video
-                    muted
-                    loop
-                    playsInline
-                    preload="none"
-                    poster={POSTERS.heera}
-                    data-src={VIDEOS.heera}
-                    aria-label="The Heera Residency Full HD walkthrough"
-                  />
-                </div>
+              <figure className="tr-v">
+                <ScrollMediaFrame
+                  mediaType="video"
+                  src={VIDEOS.heera}
+                  posterSrc={POSTERS.heera}
+                  alt="Dahira Residency Full HD walkthrough"
+                />
               </figure>
-              <figure className="ph clip tr-s">
-                <div className="pi">
-                  <video
-                    muted
-                    loop
-                    playsInline
-                    preload="none"
-                    poster={POSTERS.heroPremium}
-                    data-src={VIDEOS.premium}
-                    aria-label="Drushika Premium internal roads and planning 4K walkthrough"
-                  />
-                </div>
+              <figure className="tr-s">
+                <ScrollMediaFrame
+                  mediaType="video"
+                  src={VIDEOS.premium}
+                  posterSrc={POSTERS.heroPremium}
+                  alt="Drushika Premium internal roads and planning 4K walkthrough"
+                />
               </figure>
               <p className="tr-note cap">
                 Walkthrough visuals showcase planned township developments. Confirm on-site details
@@ -354,67 +335,43 @@ export default function HomePage() {
           <h2 data-split>
             Amenities that make a plot <em>a place to live.</em>
           </h2>
-          <div className="am-row a1">
-            <figure className="ph clip">
-              <div className="pi">
-                <video
-                  muted
-                  loop
-                  playsInline
-                  preload="none"
-                  poster={POSTERS.heroPremium}
-                  data-src={VIDEOS.premium}
-                  aria-label="Landscaped gardens at Drushika Premium 4K walkthrough"
-                />
-              </div>
-            </figure>
-            <div className="rv">
-              <b>i.</b>
-              <h3>Landscaped gardens</h3>
+          {AMENITIES.map((amenity) => (
+            <div className={amenity.rowClass} key={amenity.roman}>
+              {amenity.imageFirst ? (
+                <>
+                  <figure>
+                    <ScrollMediaFrame
+                      mediaType="image"
+                      src={amenity.imageSrc}
+                      alt={amenity.alt}
+                    />
+                  </figure>
+                  <div className="rv">
+                    <b>{amenity.roman}</b>
+                    <h3>{amenity.title}</h3>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="rv">
+                    <b>{amenity.roman}</b>
+                    <h3>{amenity.title}</h3>
+                  </div>
+                  <figure>
+                    <ScrollMediaFrame
+                      mediaType="image"
+                      src={amenity.imageSrc}
+                      alt={amenity.alt}
+                    />
+                  </figure>
+                </>
+              )}
             </div>
-          </div>
-          <div className="am-row a2">
-            <div className="rv">
-              <b>ii.</b>
-              <h3>Children’s play area</h3>
-            </div>
-            <figure className="ph clip">
-              <div className="pi">
-                <video
-                  muted
-                  loop
-                  playsInline
-                  preload="none"
-                  poster={POSTERS.playground}
-                  data-src={`${VIDEOS.premium}#t=10`}
-                  aria-label="Children's play area at Drushika Premium 4K walkthrough"
-                />
-              </div>
-            </figure>
-          </div>
-          <div className="am-row a3">
-            <figure className="ph clip">
-              <div className="pi">
-                <video
-                  muted
-                  loop
-                  playsInline
-                  preload="none"
-                  poster={POSTERS.ayodhyapuram}
-                  data-src={VIDEOS.ayodhyapuram}
-                  aria-label="Internal concrete roads at Drushika Ayodhyapuram 4K walkthrough"
-                />
-              </div>
-            </figure>
-            <div className="rv">
-              <b>iii.</b>
-              <h3>Internal concrete roads</h3>
-            </div>
-          </div>
-          <div className="am-line rv">
-            <b>iv.</b>
-            <h3>Open gym &amp; yoga space</h3>
-          </div>
+          ))}
+          <p className="am-note">
+            Illustrative concept visuals of planned community amenities. Actual on-site
+            specifications may vary by project.
+          </p>
         </section>
 
         <section className="tm" id="voices" data-name="Homeowners">
@@ -444,105 +401,87 @@ export default function HomePage() {
               </p>
               <p className="chips">
                 {BLOG_CATEGORIES.map((category) => (
-                  <a
+                  <Link
                     key={category}
-                    href="https://www.drushikarealestate.com/blog/"
-                    target="_blank"
-                    rel="noopener"
+                    href={`/blog?category=${encodeURIComponent(category)}`}
                   >
                     {category}
-                  </a>
+                  </Link>
                 ))}
               </p>
             </div>
           </div>
 
           <div className="bl-grid">
-            <article className="bl-f">
-              <a
-                className="bl-img"
-                href={FEATURED_ARTICLE.href}
-                target="_blank"
-                rel="noopener"
-                tabIndex={-1}
-                aria-hidden="true"
-              >
-                <div className="ph clip">
-                  <div className="pi">
-                    <video
-                      muted
-                      loop
-                      playsInline
-                      preload="none"
-                      poster={FEATURED_ARTICLE.posterSrc}
-                      data-src={FEATURED_ARTICLE.clipSrc}
-                      aria-label={FEATURED_ARTICLE.clipLabel}
-                    />
-                  </div>
+            {featuredPost && (
+              <article className="bl-f">
+                <Link
+                  className="bl-img"
+                  href={`/blog/${featuredPost.slug}`}
+                  tabIndex={-1}
+                  aria-hidden="true"
+                >
+                  <ScrollMediaFrame
+                    mediaType="image"
+                    src={
+                      featuredPost.featuredImage ||
+                      '/images/blog/best-plots-in-super-corridor-indore.webp'
+                    }
+                    alt=""
+                  />
+                </Link>
+                <div className="bl-t rv">
+                  <small>
+                    {featuredPost.categories[0] || 'INSIGHTS'} · {formatPostDate(featuredPost.date)}
+                  </small>
+                  <h3>
+                    <Link href={`/blog/${featuredPost.slug}`}>{featuredPost.title}</Link>
+                  </h3>
+                  <p>{featuredPost.excerpt}</p>
+                  <p className="by">By {featuredPost.author}</p>
+                  <Link className="ul" href={`/blog/${featuredPost.slug}`}>
+                    Read article ↗
+                  </Link>
                 </div>
-              </a>
-              <div className="bl-t rv">
-                <small>
-                  {FEATURED_ARTICLE.category} · {FEATURED_ARTICLE.date}
-                </small>
-                <h3>
-                  <a href={FEATURED_ARTICLE.href} target="_blank" rel="noopener">
-                    {FEATURED_ARTICLE.title}
-                  </a>
-                </h3>
-                <p>{FEATURED_ARTICLE.excerpt}</p>
-                <p className="by">{FEATURED_ARTICLE.author}</p>
-                <a className="ul" href={FEATURED_ARTICLE.href} target="_blank" rel="noopener">
-                  Read article ↗
-                </a>
-              </div>
-            </article>
+              </article>
+            )}
 
             <div className="bl-l">
-              {ARTICLES.map((article) => (
-                <article className="rv" key={article.title}>
-                  <a
+              {recentPosts.map((article) => (
+                <article className="rv" key={article.slug}>
+                  <Link
                     className="th"
-                    href={article.href}
-                    target="_blank"
-                    rel="noopener"
+                    href={`/blog/${article.slug}`}
                     tabIndex={-1}
                     aria-hidden="true"
                   >
-                    <video
-                      muted
-                      loop
-                      playsInline
-                      preload="none"
-                      poster={article.posterSrc}
-                      data-src={article.clipSrc}
-                      aria-label={article.clipLabel}
+                    <img
+                      loading="lazy"
+                      decoding="async"
+                      src={
+                        article.featuredImage ||
+                        '/images/blog/best-plots-in-super-corridor-indore.webp'
+                      }
+                      alt=""
                     />
-                  </a>
+                  </Link>
                   <div>
                     <small>
-                      {article.category} · {article.date}
+                      {article.categories[0] || 'INSIGHTS'} · {formatPostDate(article.date)}
                     </small>
                     <h4>
-                      <a href={article.href} target="_blank" rel="noopener">
-                        {article.title}
-                      </a>
+                      <Link href={`/blog/${article.slug}`}>{article.title}</Link>
                     </h4>
                     <p>{article.excerpt}</p>
-                    <a className="ul" href={article.href} target="_blank" rel="noopener">
+                    <Link className="ul" href={`/blog/${article.slug}`}>
                       Read article ↗
-                    </a>
+                    </Link>
                   </div>
                 </article>
               ))}
-              <a
-                className="all ul"
-                href="https://www.drushikarealestate.com/blog/"
-                target="_blank"
-                rel="noopener"
-              >
-                All articles ↗
-              </a>
+              <Link className="all ul" href="/blog">
+                All {posts.length} articles ↗
+              </Link>
             </div>
           </div>
         </section>
@@ -585,23 +524,22 @@ export default function HomePage() {
               <p className="ft-locs">
                 Drushika Imperial — Super Corridor, Puwarda Junarda
                 <br />
-                Drushika Paradise Grande — Super Corridor, Puwarda Junarda
-                <br />
-                The Heera Residency — Super Corridor, Puwarda Junarda
+                Dahira Residency — Super Corridor, Puwarda Junarda
                 <br />
                 Drushika Premium — Super Corridor, Puwarda Junarda
                 <br />
                 Drushika Vrindavan — Super Corridor, near TCS Square
                 <br />
-                Ayodhyapuram — Sanwer Road, Mundla Husain
+                Drushika Ayodhyapuram — Sanwer Road, Mundla Husain
               </p>
             </div>
             <div>
               <b>DEPARTMENTS</b>
               <div className="ft-links">
                 <a href="#about">About</a>
+                <Link href="/projects">Projects</Link>
+                <Link href="/blog">Blog</Link>
                 <a href="#visit">Contact</a>
-                <a href="#blog">Blog</a>
               </div>
               <b className="ft-subhead">FOLLOW</b>
               <div className="ft-links">
@@ -646,19 +584,13 @@ export default function HomePage() {
 function ProjectArticle({ project }: { project: (typeof PROJECTS)[number] }) {
   return (
     <article className={project.rowClass}>
-      <div className="ph clip pj-m">
-        <div className="pi">
-          <video
-            muted
-            loop
-            playsInline
-            preload="none"
-            poster={project.posterSrc}
-            data-src={project.videoSrc}
-            aria-label={project.videoLabel}
-          />
-        </div>
-      </div>
+      <ScrollMediaFrame
+        className="pj-m"
+        mediaType="video"
+        src={project.videoSrc}
+        posterSrc={project.posterSrc}
+        alt={project.videoLabel}
+      />
       <div className="pj-c rv">
         <b className="no">{project.number}</b>
         <small>{project.tag}</small>
@@ -669,9 +601,9 @@ function ProjectArticle({ project }: { project: (typeof PROJECTS)[number] }) {
             RERA <span>{project.rera}</span>
           </p>
         )}
-        <a className="ul" href={project.href} target="_blank" rel="noopener">
+        <Link className="ul" href={project.href}>
           {project.ctaLabel}
-        </a>
+        </Link>
       </div>
     </article>
   );

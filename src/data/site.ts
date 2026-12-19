@@ -1,28 +1,35 @@
 export interface ProjectItem {
+  slug: string;
   number: string;
   tag: string;
   name: string;
+  officialTitle: string;
   location: string;
+  exactAddress: string;
+  developmentType: string;
+  tagline: string;
+  overview: string;
   rera?: string;
   href: string;
   ctaLabel: string;
   videoSrc: string;
   posterSrc: string;
   videoLabel: string;
+  youtubeId: string;
+  youtubeTitle: string;
   rowClass: string;
-  fallbackNote?: string;
+  connectivity: string[];
+  infrastructureSpecs: string[];
+  officialAmenities: string[];
 }
 
-export interface ArticleItem {
-  category: string;
-  date: string;
+export interface AmenityItem {
+  roman: string;
   title: string;
-  excerpt: string;
-  author?: string;
-  href: string;
-  clipSrc: string;
-  posterSrc: string;
-  clipLabel: string;
+  imageSrc: string;
+  alt: string;
+  rowClass: string;
+  imageFirst: boolean;
 }
 
 export const VIDEOS = {
@@ -39,122 +46,250 @@ export const VIDEOS = {
 
 export const POSTERS = {
   heroPremium: '/assets/posters/hero-premium.webp',
-  playground: '/assets/posters/playground.webp',
   imperial: '/assets/posters/imperial.webp',
   heera: '/assets/posters/heera.webp',
   vrindavan: '/assets/posters/vrindavan.webp',
   ayodhyapuram: '/assets/posters/ayodhyapuram.webp',
-  articleSuperCorridor: '/assets/posters/article-super-corridor.webp',
-  articleFirstPlot: '/assets/posters/article-first-plot.webp',
-  articleMistakes: '/assets/posters/article-mistakes.webp',
 } as const;
 
 export const NAV_PROJECTS = [
-  { name: 'Drushika Imperial', href: 'https://www.drushikarealestate.com/drushika-imperial/' },
-  {
-    name: 'Drushika Paradise Grande',
-    href: 'https://www.drushikarealestate.com/drushika-paradise-grande/',
-  },
-  { name: 'The Heera Residency', href: 'https://www.drushikarealestate.com/the-heera-residency/' },
-  { name: 'Drushika Premium', href: 'https://www.drushikarealestate.com/drushika-premium/' },
-  { name: 'Drushika Vrindavan', href: 'https://www.drushikarealestate.com/drushika-vrindavan/' },
-  {
-    name: 'Drushika Ayodhyapuram',
-    href: 'https://www.drushikarealestate.com/drushika-ayodhyapuram/',
-  },
+  { name: 'Drushika Imperial', href: '/projects/drushika-imperial' },
+  { name: 'Dahira Residency', href: '/projects/dahira-residency' },
+  { name: 'Drushika Premium', href: '/projects/drushika-premium' },
+  { name: 'Drushika Vrindavan', href: '/projects/drushika-vrindavan' },
+  { name: 'Drushika Ayodhyapuram', href: '/projects/drushika-ayodhyapuram' },
 ] as const;
 
 export const COMING_SOON_PROJECTS = [
-  { name: 'Drushika Swarnabhoomi', href: 'https://www.drushikarealestate.com/coming-soon-2/' },
-  { name: 'Drushika Utsavbhoomi', href: 'https://www.drushikarealestate.com/coming-soon-2/' },
-  { name: 'Prem Vihar By Drushika', href: 'https://www.drushikarealestate.com/coming-soon-2/' },
+  { name: 'Drushika Swarnabhoomi', href: '/coming-soon' },
+  { name: 'Drushika Utsavbhoomi', href: '/coming-soon' },
+  { name: 'Prem Vihar By Drushika', href: '/coming-soon' },
 ] as const;
 
 export const PROJECTS: ProjectItem[] = [
   {
+    slug: 'drushika-imperial',
     number: '01',
     tag: 'FLAGSHIP PROJECT',
     name: 'Drushika Imperial',
+    officialTitle: 'Drushika Imperial',
     location: 'Super Corridor, Puwarda Junarda, Madhya Pradesh',
+    exactAddress: 'Super Corridor, Puwarda Junarda, Madhya Pradesh',
+    developmentType: 'Flagship Residential Plotted Development',
+    tagline: 'Flagship Plotted Township on Super Corridor',
+    overview:
+      'Drushika Imperial is a premium residential plotted development located on Indore’s rapidly growing Super Corridor. Designed to offer a blend of nature, infrastructure, and modern living, the project features wide roads, landscaped gardens, and secure gated entry.',
     rera: 'P-OTH-24-4784',
-    href: 'https://www.drushikarealestate.com/drushika-imperial/',
-    ctaLabel: 'View Drushika Imperial ↗',
+    href: '/projects/drushika-imperial',
+    ctaLabel: 'Explore Drushika Imperial ↗',
     videoSrc: VIDEOS.imperial,
     posterSrc: POSTERS.imperial,
     videoLabel: 'Drushika Imperial 4K walkthrough',
+    youtubeId: 'xt2LLy6ZmZY',
+    youtubeTitle: 'Drushika Imperial Walkthrough: Discover Luxurious Living in the Heart of Indore.',
     rowClass: 'pj-i pj1',
+    connectivity: [
+      'Located at Puwarda Junarda on Indore’s Super Corridor',
+      'Near TCS Square, Aurobindo Hospital, Indore Airport & upcoming metro network',
+    ],
+    infrastructureSpecs: [
+      'Wide internal roads & secure gated entry',
+      'Vastu-compliant layout with landscaped gardens',
+      'Temple, Yoga Meditation Deck, Gazebos, Open Garden Gym & Kid’s Play Area',
+    ],
+    officialAmenities: [
+      "Kid's Play Area",
+      'Temple',
+      'Yoga Meditation Deck',
+      'Gazebos',
+      'Open Garden Gym',
+      'Vastu Compliant Layout',
+    ],
   },
   {
+    slug: 'dahira-residency',
     number: '02',
     tag: 'PLOTTED PROJECT',
-    name: 'Drushika Paradise Grande',
-    location: 'Super Corridor, Puwarda Junarda, Indore, Madhya Pradesh 453112',
-    rera: 'P-OTH-25-5339',
-    href: 'https://www.drushikarealestate.com/drushika-paradise-grande/',
-    ctaLabel: 'View Paradise Grande ↗',
-    videoSrc: `${VIDEOS.premium}#t=25`,
-    posterSrc: POSTERS.articleSuperCorridor,
-    videoLabel: 'Super Corridor township overview while Paradise Grande walkthrough is prepared',
-    rowClass: 'pj-i pj2',
-    fallbackNote: 'Super Corridor township preview · Dedicated Paradise Grande video coming soon',
-  },
-  {
-    number: '03',
-    tag: 'PLOTTED PROJECT',
-    name: 'The Heera Residency',
+    name: 'Dahira Residency',
+    officialTitle: 'Dahira Residency (The Heera Residency)',
     location: 'Super Corridor, Puwarda Junarda, Madhya Pradesh 453112',
+    exactAddress: 'Super Corridor, RR53+2R, Puwarda Junarda, Madhya Pradesh 453112',
+    developmentType: 'Residential Plotted & Gated Community',
+    tagline: 'Refined Gated Plotted Living',
+    overview:
+      'Dahira Residency (The Heera Residency) is a thoughtfully planned residential project in Puwarda Junarda along Indore’s Super Corridor, pairing gated plots with a domed gazebo, central park, and wide avenues.',
     rera: 'P-IND-25-5526',
-    href: 'https://www.drushikarealestate.com/the-heera-residency/',
-    ctaLabel: 'View The Heera Residency ↗',
+    href: '/projects/dahira-residency',
+    ctaLabel: 'Explore Dahira Residency ↗',
     videoSrc: VIDEOS.heera,
     posterSrc: POSTERS.heera,
-    videoLabel: 'The Heera Residency Full HD walkthrough',
-    rowClass: 'pj-i pj3',
+    videoLabel: 'Dahira Residency Full HD walkthrough',
+    youtubeId: 'Rs5FLzZPItg',
+    youtubeTitle: 'The Heera Residency Walkthrough | Premium Plotted Living at Super Corridor, Indore | Drushika Group',
+    rowClass: 'pj-i pj2',
+    connectivity: [
+      'Located at Puwarda Junarda, Super Corridor (MP 453112)',
+      'Easy access to schools, markets, daily necessities, and transport',
+    ],
+    infrastructureSpecs: [
+      '12m wide high-strength internal road',
+      'Underground electricity & overhead water tank',
+      'Modern entry gate with security guard & 24x7 CCTV surveillance',
+    ],
+    officialAmenities: [
+      'Swimming Pool',
+      'Kids Play Area',
+      'Gazebo Sitting',
+      'Amphitheatre',
+    ],
   },
   {
-    number: '04',
+    slug: 'drushika-premium',
+    number: '03',
     tag: 'PLOTTED PROJECT',
     name: 'Drushika Premium',
+    officialTitle: 'Drushika Premium',
     location: 'Super Corridor, Puwarda Junarda, Madhya Pradesh 453112',
+    exactAddress: 'Super Corridor, RR36+VR, Puwarda Junarda, Madhya Pradesh 453112',
+    developmentType: 'Residential Plotting Project',
+    tagline: 'Contemporary Plotted Living',
+    overview:
+      'Drushika Premium is a thoughtfully planned residential plotting project combining prime Super Corridor location, modern infrastructure, 12m palm-lined concrete roads, and strong long-term investment potential.',
     rera: 'P-IND-25-6060',
-    href: 'https://www.drushikarealestate.com/drushika-premium/',
-    ctaLabel: 'View Drushika Premium ↗',
+    href: '/projects/drushika-premium',
+    ctaLabel: 'Explore Drushika Premium ↗',
     videoSrc: VIDEOS.premium,
     posterSrc: POSTERS.heroPremium,
     videoLabel: 'Drushika Premium 4K walkthrough',
-    rowClass: 'pj-i pj4',
+    youtubeId: 'NOaiHnvSHIY',
+    youtubeTitle: 'Drushika Premium Walkthrough | Smartly Planned Residential Project by Drushika Real Estate',
+    rowClass: 'pj-i pj3',
+    connectivity: [
+      'Located at Puwarda Junarda, Super Corridor (MP 453112)',
+      'Part of Drushika’s Super Corridor residential cluster',
+    ],
+    infrastructureSpecs: [
+      '9m and 12m wide internal roads',
+      'Designated plot boundaries & signage / direction boards',
+      'Gates with security guard cabin, 24x7 security & CCTV surveillance',
+    ],
+    officialAmenities: ['Kids Play Area', 'Gazebos', 'Lush Lawn', 'Jogging Track'],
   },
   {
-    number: '05',
+    slug: 'drushika-vrindavan',
+    number: '04',
     tag: 'PLOTTED PROJECT',
     name: 'Drushika Vrindavan',
+    officialTitle: 'Drushika Vrindavan',
     location: 'Super Corridor, near TCS Square, Indore, Madhya Pradesh 453112',
+    exactAddress: 'Super Corridor, near TCS Square, Indore, Madhya Pradesh 453112',
+    developmentType: 'Spiritually Inspired Residential Plotted Township',
+    tagline: 'Where Devotion Meets Plotted Living',
+    overview:
+      'Drushika Vrindavan is a spiritually inspired residential plotted township near TCS Square on Indore’s Super Corridor, blending tradition with modern infrastructure, themed gardens, and wellness spaces.',
     rera: 'P-IND-25-6026',
-    href: 'https://www.drushikarealestate.com/drushika-vrindavan/',
-    ctaLabel: 'View Drushika Vrindavan ↗',
-    videoSrc: VIDEOS.vrindavan,
+    href: '/projects/drushika-vrindavan',
+    ctaLabel: 'Explore Drushika Vrindavan ↗',
+    videoSrc: `${VIDEOS.vrindavan}#t=3`,
     posterSrc: POSTERS.vrindavan,
     videoLabel: 'Drushika Vrindavan 4K walkthrough',
+    youtubeId: 'wiHKKx0L2ns',
+    youtubeTitle: 'Drushika Vrindavan Walkthrough | Where Devotion Meets Lifestyle | Premium Plots in Indore',
     rowClass: 'pj-i pj5',
+    connectivity: [
+      'Positioned near TCS Square on Indore’s Super Corridor (PIN 453112)',
+      'Direct access to Super Corridor IT & commercial belt',
+    ],
+    infrastructureSpecs: [
+      '9m and 12m wide internal roads',
+      'Compound wall, secured campus & gate with security guard cabin',
+      'Overhead water tank & designer street lighting',
+    ],
+    officialAmenities: [
+      'Elegant Gate With Security Guard Cabin',
+      'Security 24x7',
+      'Gazebos',
+      'Pergolas',
+    ],
   },
   {
-    number: '06',
+    slug: 'drushika-ayodhyapuram',
+    number: '05',
     tag: 'PLOTTED PROJECT',
     name: 'Drushika Ayodhyapuram',
+    officialTitle: 'Drushika Ayodhyapuram',
     location: 'Sanwer Road, Mundla Husain, Madhya Pradesh 453771',
-    href: 'https://www.drushikarealestate.com/drushika-ayodhyapuram/',
-    ctaLabel: 'View Drushika Ayodhyapuram ↗',
+    exactAddress: 'Sanwer Road, VVCP+WQ7, Mundla Husain, Madhya Pradesh 453771',
+    developmentType: 'Ayodhya-Themed Residential Plotting Project',
+    tagline: 'Heritage-Inspired Plotted Living',
+    overview:
+      'Drushika Ayodhyapuram is an Ayodhya-themed residential plotting project on Sanwer Road, Indore, combining spiritual ambiance, sandstone entrance architecture, lamp-lined avenues, and modern infrastructure.',
+    href: '/projects/drushika-ayodhyapuram',
+    ctaLabel: 'Explore Drushika Ayodhyapuram ↗',
     videoSrc: VIDEOS.ayodhyapuram,
     posterSrc: POSTERS.ayodhyapuram,
     videoLabel: 'Drushika Ayodhyapuram 4K walkthrough',
+    youtubeId: 'zd4l6MJJtYo',
+    youtubeTitle: 'Ayodhyapuram Walkthrough',
     rowClass: 'pj-i pj6',
+    connectivity: [
+      'Located on Sanwer Road at Mundla Husain (MP 453771)',
+      'Distinct Sanwer Road corridor with strong connectivity',
+    ],
+    infrastructureSpecs: [
+      '9m and 12m wide internal roads',
+      'Elegant gates with security guard cabin & 24x7 security',
+      '24x7 CCTV surveillance & designated plot boundaries',
+    ],
+    officialAmenities: [
+      'Kids Play Area',
+      'Gazebos',
+      'Lush Lawn',
+      'Jogging Track',
+      'Elegant Gates With Security Guard Cabin',
+    ],
+  },
+];
+
+export const AMENITIES: AmenityItem[] = [
+  {
+    roman: 'i.',
+    title: 'Landscaped Gardens',
+    imageSrc: '/assets/amenities/landscaped-gardens.webp',
+    alt: 'Illustrative landscaped garden pathway with manicured lawns and trees',
+    rowClass: 'am-row a1',
+    imageFirst: true,
+  },
+  {
+    roman: 'ii.',
+    title: 'Children’s Play Area',
+    imageSrc: '/assets/amenities/childrens-play-area.webp',
+    alt: 'Children’s play area concept at Drushika Imperial',
+    rowClass: 'am-row a2',
+    imageFirst: false,
+  },
+  {
+    roman: 'iii.',
+    title: 'Internal Concrete Roads',
+    imageSrc: '/assets/amenities/internal-concrete-roads.webp',
+    alt: 'Illustrative wide internal concrete road in a planned plotted community',
+    rowClass: 'am-row a3',
+    imageFirst: true,
+  },
+  {
+    roman: 'iv.',
+    title: 'Open Gym & Yoga Space',
+    imageSrc: '/assets/amenities/open-gym-yoga.webp',
+    alt: 'Illustrative outdoor gym equipment and wooden yoga deck surrounded by greenery',
+    rowClass: 'am-row a4',
+    imageFirst: false,
   },
 ];
 
 export const RERA_RECORDS = [
   { project: 'Drushika Imperial', number: 'P-OTH-24-4784' },
   { project: 'Drushika Paradise Grande', number: 'P-OTH-25-5339' },
-  { project: 'The Heera Residency', number: 'P-IND-25-5526' },
+  { project: 'Dahira Residency (The Heera Residency)', number: 'P-IND-25-5526' },
   { project: 'Drushika Premium', number: 'P-IND-25-6060' },
   { project: 'Drushika Vrindavan', number: 'P-IND-25-6026' },
 ] as const;
@@ -222,46 +357,8 @@ export const TESTIMONIALS = [
 export const BLOG_CATEGORIES = [
   'Plot Buying Guide',
   'Super Corridor Guide',
-  'Investment and NRI',
-  'Vastu and Design',
+  'Investment & NRI',
+  'Vastu & Design',
   'Real Estate',
   'Events',
 ] as const;
-
-export const FEATURED_ARTICLE: ArticleItem = {
-  category: 'SUPER CORRIDOR GUIDE',
-  date: 'DECEMBER 19, 2026',
-  title: 'Super Corridor Indore: 25 Questions Buyers Ask, Answered (2026)',
-  excerpt:
-    'The most common buyer questions about Super Corridor, Indore, answered briefly with dated sources and links to detailed guides.',
-  author: 'By Aditya Jha',
-  href: 'https://www.drushikarealestate.com/super-corridor-guide/super-corridor-indore-questions-answered/',
-  clipSrc: '/assets/clips/article-super-corridor.mp4',
-  posterSrc: POSTERS.articleSuperCorridor,
-  clipLabel: 'Super Corridor Indore residential plotted community overview clip',
-};
-
-export const ARTICLES: ArticleItem[] = [
-  {
-    category: 'PLOT BUYING GUIDE',
-    date: 'DECEMBER 16, 2026',
-    title: 'How to Buy Your First Plot in Indore: A 7-Step Guide for 2026',
-    excerpt:
-      'A seven-step guide to buying your first plot in Indore, from budget and RERA checks to site visits, agreement and registry.',
-    href: 'https://www.drushikarealestate.com/plot-buying-guide/how-to-buy-your-first-plot-in-indore/',
-    clipSrc: '/assets/clips/article-first-plot.mp4',
-    posterSrc: POSTERS.articleFirstPlot,
-    clipLabel: 'Planned plotted layout preview at The Heera Residency',
-  },
-  {
-    category: 'PLOT BUYING GUIDE',
-    date: 'DECEMBER 13, 2026',
-    title: '5 Mistakes to Avoid When Buying a Plot in Indore (First-Time Buyer Guide, 2026)',
-    excerpt:
-      'The five costly mistakes first-time plot buyers make in Indore, and the simple check that avoids each one.',
-    href: 'https://www.drushikarealestate.com/plot-buying-guide/mistakes-to-avoid-when-buying-a-plot-in-indore/',
-    clipSrc: '/assets/clips/article-mistakes.mp4',
-    posterSrc: POSTERS.articleMistakes,
-    clipLabel: 'Township road infrastructure preview at Drushika Ayodhyapuram',
-  },
-];

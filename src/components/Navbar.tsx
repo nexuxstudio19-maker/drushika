@@ -1,9 +1,10 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { COMING_SOON_PROJECTS, NAV_PROJECTS } from '@/data/site';
 
-export function Navbar() {
+export function Navbar({ initialVisible = false }: { initialVisible?: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -48,8 +49,12 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className={`nav hide${menuOpen ? ' open' : ''}`} id="nav" ref={navRef}>
-      <a className="brand" href="#top">
+    <header
+      className={`nav${initialVisible ? '' : ' hide'}${menuOpen ? ' open' : ''}`}
+      id="nav"
+      ref={navRef}
+    >
+      <Link className="brand" href="/">
         <img
           src="/assets/images/drushika-logo.webp"
           alt="Drushika Real Estate"
@@ -57,14 +62,14 @@ export function Navbar() {
           height={40}
         />
         <span className="wm">Drushika</span>
-      </a>
+      </Link>
       <nav className="menu" id="menu" aria-label="Main">
-        <a href="#top" onClick={() => setMenuOpen(false)}>
+        <Link href="/" onClick={() => setMenuOpen(false)}>
           Home
-        </a>
-        <a href="#about" onClick={() => setMenuOpen(false)}>
+        </Link>
+        <Link href="/#about" onClick={() => setMenuOpen(false)}>
           About
-        </a>
+        </Link>
         <div className={`dd${dropdownOpen ? ' open' : ''}`} ref={dropdownRef}>
           <button
             type="button"
@@ -79,41 +84,36 @@ export function Navbar() {
             Projects <i aria-hidden="true">▾</i>
           </button>
           <div className="ddm" id="ddm">
+            <Link href="/projects" onClick={() => setMenuOpen(false)}>
+              All Projects
+            </Link>
             {NAV_PROJECTS.map((project) => (
-              <a
-                key={project.name}
-                href={project.href}
-                target="_blank"
-                rel="noopener"
-                onClick={() => setMenuOpen(false)}
-              >
+              <Link key={project.name} href={project.href} onClick={() => setMenuOpen(false)}>
                 {project.name}
-              </a>
+              </Link>
             ))}
             {COMING_SOON_PROJECTS.map((project) => (
-              <a
+              <Link
                 key={project.name}
                 className="soon"
                 href={project.href}
-                target="_blank"
-                rel="noopener"
                 onClick={() => setMenuOpen(false)}
               >
-                {project.name}
-              </a>
+                {project.name} (Coming Soon)
+              </Link>
             ))}
           </div>
         </div>
-        <a href="#blog" onClick={() => setMenuOpen(false)}>
+        <Link href="/blog" onClick={() => setMenuOpen(false)}>
           Blog
-        </a>
-        <a href="#visit" onClick={() => setMenuOpen(false)}>
+        </Link>
+        <Link href="/#visit" onClick={() => setMenuOpen(false)}>
           Contact
-        </a>
+        </Link>
       </nav>
-      <a className="ul book" href="#visit">
+      <Link className="ul book" href="/#visit">
         Book a site visit
-      </a>
+      </Link>
       <button
         className="burger"
         id="burger"

@@ -7,6 +7,7 @@ const VIEWPORTS = [
   { name: 'mobile-390x844', width: 390, height: 844 },
   { name: 'mobile-414x896', width: 414, height: 896 },
   { name: 'mobile-430x932', width: 430, height: 932 },
+  { name: 'tablet-600x960', width: 600, height: 960 },
   { name: 'tablet-768x1024', width: 768, height: 1024 },
   { name: 'tablet-820x1180', width: 820, height: 1180 },
   { name: 'tablet-1024x768', width: 1024, height: 768 },
@@ -15,6 +16,9 @@ const VIEWPORTS = [
   { name: 'desktop-1440x900', width: 1440, height: 900 },
   { name: 'desktop-1600x900', width: 1600, height: 900 },
   { name: 'desktop-1920x1080', width: 1920, height: 1080 },
+  { name: 'desktop-2560x1440', width: 2560, height: 1440 },
+  { name: 'desktop-mode-android-980x1700', width: 980, height: 1700, hasTouch: true },
+  { name: 'desktop-mode-ios-1024x1366', width: 1024, height: 1366, hasTouch: true },
 ];
 
 test.describe('Drushika Real Estate — Claude Design + Colour System QA', () => {
@@ -119,9 +123,15 @@ test.describe('Drushika Real Estate — Claude Design + Colour System QA', () =>
     await page.waitForTimeout(700);
     await page.screenshot({ path: 'test-results/screenshots/claude-amenities-1440.png' });
 
-    // 6. Footer & Contact
+    // 6. Footer, Contact form validation/submission, & Studio Namba wordmark reveal
     await page.locator('#visit').scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
+    await page.locator('#form button[type="submit"]').click();
+    await expect(page.locator('#ok')).toContainText('Please enter your name and contact number.');
+    await page.fill('#form input[name="name"]', 'Test Visitor');
+    await page.fill('#form input[name="phone"]', '9111928668');
+    await page.locator('#form button[type="submit"]').click();
+    await expect(page.locator('#ok')).toContainText('send by email');
     await page.screenshot({ path: 'test-results/screenshots/claude-footer-1440.png' });
 
     // 7. Client-side Navbar Link navigation to /blog -> /blog/[slug] + dynamic navbar scroll test
@@ -172,6 +182,14 @@ test.describe('Drushika Real Estate — Claude Design + Colour System QA', () =>
       }
     }
 
+    await page.goto('/blog?category=Plot%20Buying%20Guide', { waitUntil: 'domcontentloaded' });
+    expect(await page.locator('.blog-card').count()).toBeGreaterThan(0);
+
+    await page.goto('/sitemap.xml', { waitUntil: 'domcontentloaded' });
+    expect(await page.content()).toContain('drushikarealestate.com');
+    await page.goto('/robots.txt', { waitUntil: 'domcontentloaded' });
+    expect(await page.content()).toContain('sitemap.xml');
+
     await page.goto('/coming-soon', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('.coming-card')).toHaveCount(3);
 
@@ -207,6 +225,24 @@ test.describe('Drushika Real Estate — All-Device Responsive Matrix', () => {
       expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.innerWidth);
       expect(metrics.waRight).toBeLessThanOrEqual(metrics.innerWidth + 1);
       expect(metrics.waBottom).toBeLessThanOrEqual(metrics.innerHeight + 1);
+
+      if (vp.hasTouch && vp.width >= 900) {
+        await page.locator('#ddb').click();
+        await expect(page.locator('.dd')).toHaveClass(/\bopen\b/);
+        await page.locator('#ddb').click();
+      }
+
+      if (
+        [
+          'mobile-390x844',
+          'tablet-768x1024',
+          'desktop-1366x768',
+          'desktop-2560x1440',
+          'desktop-mode-android-980x1700',
+        ].includes(vp.name)
+      ) {
+        await page.screenshot({ path: `test-results/screenshots/resp-${vp.name}.png` });
+      }
     });
   }
 });

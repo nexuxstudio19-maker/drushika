@@ -277,8 +277,8 @@ export default function HomeEffects() {
         const r = wk.getBoundingClientRect();
         const inV = r.top < ih && r.bottom > 0;
         const approaching = r.top < ih + 1200 && r.bottom > -400;
-        const sw = ih * (iw > 900 ? 0.28 : 0.2) * (16 / 9);
-        const aw = ih * (iw > 900 ? 0.4 : 0.25) * (16 / 9);
+        const sw = (iw > 900 ? Math.min(ih * 0.28, iw * 0.32) : ih * 0.18) * (16 / 9);
+        const aw = (iw > 900 ? Math.min(ih * 0.4, iw * 0.44) : ih * 0.23) * (16 / 9);
         const gap = iw * 0.016;
         track.style.transform = `translateX(${
           iw / 2 - pos * (sw + gap) - (sw + (aw - sw) * 0.7) / 2

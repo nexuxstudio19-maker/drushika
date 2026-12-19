@@ -1,5 +1,6 @@
 node_modules/
 .next/
+.vercel
 out/
 dist/
 playwright-report/
@@ -8,3 +9,6 @@ next-env.d.ts
 public/*.zip
 .DS_Store
 *.log
+
+.vercel
+.env*

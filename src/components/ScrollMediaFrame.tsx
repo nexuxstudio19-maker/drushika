@@ -38,6 +38,19 @@ export function ScrollMediaFrame({
       return;
     }
 
+    // Immediate viewport check on mount so frames already in/near view activate without waiting
+    const rect = el.getBoundingClientRect();
+    const vh = window.innerHeight || 900;
+    if (rect.top < vh + 1400 && rect.bottom > -1400) {
+      setShouldMount(true);
+    }
+    if (rect.top < vh + 650 && rect.bottom > -650) {
+      setShouldBuffer(true);
+    }
+    if (rect.top < vh && rect.bottom > 0) {
+      setIsActive(true);
+    }
+
     // Stage 1: Mount well ahead (1400px) with metadata preload so headers are ready before scroll arrives
     const mountObserver = new IntersectionObserver(
       (entries) => {
@@ -71,7 +84,7 @@ export function ScrollMediaFrame({
     const activationObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.08) {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.01) {
             setShouldMount(true);
             setShouldBuffer(true);
             setIsActive(true);
@@ -80,7 +93,7 @@ export function ScrollMediaFrame({
           }
         }
       },
-      { rootMargin: '0px', threshold: [0, 0.08] }
+      { rootMargin: '0px', threshold: [0, 0.01] }
     );
 
     mountObserver.observe(el);

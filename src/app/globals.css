@@ -619,6 +619,7 @@ video {
 
 .af .ph,
 .af2 .ph {
+  width: 100%;
   aspect-ratio: 16 / 9;
 }
 

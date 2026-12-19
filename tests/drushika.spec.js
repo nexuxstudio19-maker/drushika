@@ -53,6 +53,22 @@ test.describe('Drushika Real Estate — Final Full-Site QA', () => {
       { timeout: 15000 }
     );
 
+    // 2b. About section's two media containers (.af1, .af2) must be visible and playing
+    await page.locator('.ab-media').scrollIntoViewIfNeeded();
+    await expect(page.locator('.af1 .ph')).toHaveClass(/\bin\b/, { timeout: 10000 });
+    await expect(page.locator('.af2 .ph')).toHaveClass(/\bin\b/, { timeout: 10000 });
+    const afBoxes = await page.evaluate(() => {
+      const r1 = document.querySelector('.af1 .ph')?.getBoundingClientRect();
+      const r2 = document.querySelector('.af2 .ph')?.getBoundingClientRect();
+      return { w1: r1?.width || 0, h1: r1?.height || 0, w2: r2?.width || 0, h2: r2?.height || 0 };
+    });
+    expect(afBoxes.w1).toBeGreaterThan(300);
+    expect(afBoxes.h1).toBeGreaterThan(150);
+    expect(afBoxes.w2).toBeGreaterThan(200);
+    expect(afBoxes.h2).toBeGreaterThan(100);
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: 'test-results/screenshots/final-about-media-1440.png' });
+
     // 3. Scroll-triggered project mounting & playback (videos not mounted until approaching viewport)
     expect(await page.locator('.pj1 video').count()).toBe(0);
     for (const prefix of ['.pj1', '.pj2', '.pj3', '.pj5', '.pj6']) {

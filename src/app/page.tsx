@@ -191,10 +191,10 @@ export default function HomePage() {
               </p>
             </div>
             <ul className="rv">
-              <li>Commitment to Quality</li>
-              <li>Trusted Development Practices</li>
-              <li>Timeless Design Philosophy</li>
-              <li>Long-Term Value Creation</li>
+              <li>Prime Super Corridor Location</li>
+              <li>RERA Approved Development</li>
+              <li>Lifestyle-Driven Planning</li>
+              <li>Multiple Plot Sizes (800–2000 sq ft)</li>
             </ul>
           </div>
         </section>

@@ -925,14 +925,22 @@ video {
   gap: 4vw;
 }
 
+.ab-cols > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
 .ab-cols b {
-  font: italic 400 28px var(--serif);
+  font: italic 400 28px/1.15 var(--serif);
   color: var(--teal);
+  flex-shrink: 0;
+  min-width: 28px;
 }
 
 .ab-cols h3 {
   font-size: clamp(20px, 1.8vw, 26px);
-  margin: 8px 0 10px;
+  margin: 0 0 10px;
   color: var(--ink);
 }
 

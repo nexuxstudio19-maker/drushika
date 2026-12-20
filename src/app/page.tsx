@@ -261,24 +261,30 @@ export default function HomePage() {
             <div className="ab-cols">
               <div className="rv">
                 <b>i.</b>
-                <h3>Prime Location Advantage</h3>
-                <p>
-                  Strategically located in Indore Super Corridor, with excellent connectivity to IT
-                  hubs, TCS, SEZ &amp; key city zones.
-                </p>
+                <div>
+                  <h3>Prime Location Advantage</h3>
+                  <p>
+                    Strategically located in Indore Super Corridor, with excellent connectivity to IT
+                    hubs, TCS, SEZ &amp; key city zones.
+                  </p>
+                </div>
               </div>
               <div className="rv">
                 <b>ii.</b>
-                <h3>Quality Execution</h3>
-                <p>Strong project planning, with a long-term focus on durability &amp; infrastructure.</p>
+                <div>
+                  <h3>Quality Execution</h3>
+                  <p>Strong project planning, with a long-term focus on durability &amp; infrastructure.</p>
+                </div>
               </div>
               <div className="rv">
                 <b>iii.</b>
-                <h3>Future-Ready Development</h3>
-                <p>
-                  A rapidly growing neighbourhood with high appreciation potential — perfect for both
-                  end-users &amp; investors.
-                </p>
+                <div>
+                  <h3>Future-Ready Development</h3>
+                  <p>
+                    A rapidly growing neighbourhood with high appreciation potential — perfect for both
+                    end-users &amp; investors.
+                  </p>
+                </div>
               </div>
             </div>
           </div>

@@ -2172,6 +2172,77 @@ textarea {
   }
 }
 
+@media (min-width: 1025px) and (min-height: 621px) {
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(360px, 0.9fr) minmax(480px, 1.1fr);
+    grid-template-rows: 1fr auto auto auto auto 1fr;
+    column-gap: clamp(36px, 4.5vw, 72px);
+    align-items: center;
+    min-height: 100vh;
+    padding: 96px max(4vw, calc((100vw - 1680px) / 2)) 56px;
+  }
+
+  .hero-side {
+    display: contents;
+  }
+
+  .hero-side .lab {
+    grid-column: 1;
+    grid-row: 2;
+    margin-bottom: 18px;
+  }
+
+  .hero .h1 {
+    grid-column: 1;
+    grid-row: 3;
+    font-size: clamp(44px, 4.4vw, 76px);
+    line-height: 1;
+    margin-bottom: 22px;
+  }
+
+  .hero .h1 em {
+    display: block;
+  }
+
+  .hero .ln.l2 {
+    padding-left: 0;
+  }
+
+  .hero-side .lead {
+    grid-column: 1;
+    grid-row: 4;
+    max-width: 460px;
+    font-size: clamp(14px, 1.05vw, 16px);
+    line-height: 1.6;
+    margin-bottom: 28px;
+  }
+
+  .hero-side .btns {
+    grid-column: 1;
+    grid-row: 5;
+  }
+
+  .hero-frame {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    grid-column: 2;
+    grid-row: 2 / 6;
+    align-self: center;
+    justify-self: stretch;
+    width: 100%;
+    max-width: 820px;
+  }
+
+  .hero .plate {
+    position: relative;
+    left: auto;
+    top: auto;
+    margin-top: 18px;
+  }
+}
+
 @media (max-width: 1080px), (max-height: 620px) {
   .sheet {
     display: none;

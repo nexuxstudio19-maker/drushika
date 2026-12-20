@@ -272,7 +272,23 @@ test.describe('Drushika Real Estate — All-Device Responsive Matrix', () => {
             };
           }
         }
-        const side = box('.hero-side');
+        const sideEl = document.querySelector('.hero-side');
+        let side = box('.hero-side');
+        if (sideEl && getComputedStyle(sideEl).display === 'contents') {
+          const parts = [box('.hero-side .lab'), box('.hero-side .lead'), box('.hero-side .btns')].filter(Boolean);
+          if (parts.length > 0) {
+            side = {
+              top: Math.min(...parts.map((r) => r.top)),
+              left: Math.min(...parts.map((r) => r.left)),
+              right: Math.max(...parts.map((r) => r.right)),
+              bottom: Math.max(...parts.map((r) => r.bottom)),
+              width: Math.max(...parts.map((r) => r.right)) - Math.min(...parts.map((r) => r.left)),
+              height: Math.max(...parts.map((r) => r.bottom)) - Math.min(...parts.map((r) => r.top)),
+            };
+          }
+        }
+        const lab = box('.hero-side .lab');
+        const lead = box('.hero-side .lead');
         const btns = box('.hero-side .btns');
         const frame = box('.hero-frame');
         const wa = box('.wa');
@@ -286,7 +302,10 @@ test.describe('Drushika Real Estate — All-Device Responsive Matrix', () => {
           frameWidth: frame ? frame.width : 0,
           frameHeight: frame ? frame.height : 0,
           navCoversH1: overlaps(nav, h1),
-          h1OverlapsSide: overlaps(h1, side),
+          h1OverlapsSide:
+            sideEl && getComputedStyle(sideEl).display === 'contents'
+              ? overlaps(h1, lab) || overlaps(h1, lead) || overlaps(h1, btns)
+              : overlaps(h1, side),
           h1OverlapsFrame: overlaps(h1, frame),
           sideOverlapsFrame: overlaps(side, frame),
           waOverlapsBtns: overlaps(wa, btns),
@@ -300,9 +319,7 @@ test.describe('Drushika Real Estate — All-Device Responsive Matrix', () => {
       expect(metrics.frameHeight).toBeGreaterThan(80);
       expect(metrics.navCoversH1).toBe(false);
       expect(metrics.h1OverlapsSide).toBe(false);
-      if (vp.width < 1500) {
-        expect(metrics.h1OverlapsFrame).toBe(false);
-      }
+      expect(metrics.h1OverlapsFrame).toBe(false);
       expect(metrics.sideOverlapsFrame).toBe(false);
       expect(metrics.waOverlapsBtns).toBe(false);
 
@@ -318,8 +335,11 @@ test.describe('Drushika Real Estate — All-Device Responsive Matrix', () => {
           'mobile-land-vivo-800x360',
           'tablet-768x1024',
           'tablet-land-1180x820',
+          'desktop-1280x720',
           'desktop-1366x768',
           'desktop-1440x900',
+          'desktop-1600x900',
+          'desktop-1920x1080',
           'desktop-2560x1440',
           'desktop-mode-vivo-land-980x440',
           'desktop-mode-vivo-land-980x500',

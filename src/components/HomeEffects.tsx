@@ -382,8 +382,20 @@ export default function HomeEffects() {
         const approaching = top < ih + 1200 && bottom > -400;
 
         if (approaching || lastApproaching) {
-          const sw = (iw > 900 ? Math.min(ih * 0.28, iw * 0.32) : ih * 0.18) * (16 / 9);
-          const aw = (iw > 900 ? Math.min(ih * 0.4, iw * 0.44) : ih * 0.23) * (16 / 9);
+          const cardH =
+            ih <= 560
+              ? Math.max(96, ih * 0.26)
+              : iw > 900
+                ? Math.min(ih * 0.28, iw * 0.32)
+                : ih * 0.18;
+          const actH =
+            ih <= 560
+              ? Math.max(118, ih * 0.34)
+              : iw > 900
+                ? Math.min(ih * 0.4, iw * 0.44)
+                : ih * 0.23;
+          const sw = cardH * (16 / 9);
+          const aw = actH * (16 / 9);
           const gap = iw * 0.016;
           const tx = iw / 2 - pos * (sw + gap) - (sw + (aw - sw) * 0.7) / 2;
           track.style.transform = `translate3d(${tx}px, 0, 0)`;
@@ -515,6 +527,7 @@ export default function HomeEffects() {
     };
     on(window, 'scroll', onScroll, { passive: true });
     on(window, 'resize', onResize, { passive: true });
+    on(window, 'orientationchange', () => after(onResize, 120), { passive: true });
     on(window, 'load', onResize, { once: true });
     tick();
     on(nav, 'focusin', () => nav?.classList.remove('hide'));
@@ -530,11 +543,18 @@ export default function HomeEffects() {
     };
     on(burger, 'click', () => setMenu(!nav?.classList.contains('open')));
     on($('#ddb'), 'click', (e) => {
+      e.stopPropagation();
       dd?.classList.toggle('open');
       (e.currentTarget as HTMLElement).setAttribute(
         'aria-expanded',
         String(Boolean(dd?.classList.contains('open')))
       );
+    });
+    on(document, 'click', (e) => {
+      if (dd && !dd.contains(e.target as Node)) {
+        dd.classList.remove('open');
+        $('#ddb')?.setAttribute('aria-expanded', 'false');
+      }
     });
     $$('.menu a').forEach((a) =>
       on(a, 'click', () => {

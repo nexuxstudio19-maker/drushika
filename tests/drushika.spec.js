@@ -7,17 +7,27 @@ const VIEWPORTS = [
   { name: 'mobile-390x844', width: 390, height: 844 },
   { name: 'mobile-414x896', width: 414, height: 896 },
   { name: 'mobile-430x932', width: 430, height: 932 },
+  { name: 'mobile-land-667x375', width: 667, height: 375, hasTouch: true },
+  { name: 'mobile-land-vivo-800x360', width: 800, height: 360, hasTouch: true },
+  { name: 'mobile-land-844x390', width: 844, height: 390, hasTouch: true },
+  { name: 'mobile-land-932x430', width: 932, height: 430, hasTouch: true },
+  { name: 'mid-481x800', width: 481, height: 800 },
   { name: 'tablet-600x960', width: 600, height: 960 },
   { name: 'tablet-768x1024', width: 768, height: 1024 },
   { name: 'tablet-820x1180', width: 820, height: 1180 },
   { name: 'tablet-1024x768', width: 1024, height: 768 },
+  { name: 'tablet-land-1180x820', width: 1180, height: 820, hasTouch: true },
+  { name: 'laptop-1100x600', width: 1100, height: 600 },
   { name: 'desktop-1280x720', width: 1280, height: 720 },
   { name: 'desktop-1366x768', width: 1366, height: 768 },
   { name: 'desktop-1440x900', width: 1440, height: 900 },
   { name: 'desktop-1600x900', width: 1600, height: 900 },
   { name: 'desktop-1920x1080', width: 1920, height: 1080 },
   { name: 'desktop-2560x1440', width: 2560, height: 1440 },
+  { name: 'desktop-mode-vivo-land-980x440', width: 980, height: 440, hasTouch: true },
+  { name: 'desktop-mode-vivo-land-980x500', width: 980, height: 500, hasTouch: true },
   { name: 'desktop-mode-android-980x1700', width: 980, height: 1700, hasTouch: true },
+  { name: 'desktop-mode-ios-land-1024x480', width: 1024, height: 480, hasTouch: true },
   { name: 'desktop-mode-ios-1024x1366', width: 1024, height: 1366, hasTouch: true },
 ];
 
@@ -220,19 +230,55 @@ test.describe('Drushika Real Estate — All-Device Responsive Matrix', () => {
 
       const metrics = await page.evaluate(() => {
         const doc = document.documentElement;
-        const wa = document.querySelector('.wa')?.getBoundingClientRect();
+        const box = (sel) => {
+          const el = document.querySelector(sel);
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return {
+            top: r.top,
+            left: r.left,
+            right: r.right,
+            bottom: r.bottom,
+            width: r.width,
+            height: r.height,
+          };
+        };
+        const overlaps = (a, b) =>
+          Boolean(a && b && a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1);
+
+        const nav = box('#nav');
+        const h1 = box('.hero .h1');
+        const side = box('.hero-side');
+        const btns = box('.hero-side .btns');
+        const frame = box('.hero-frame');
+        const wa = box('.wa');
+
         return {
           scrollWidth: doc.scrollWidth,
           innerWidth: window.innerWidth,
+          innerHeight: window.innerHeight,
           waRight: wa ? wa.right : 0,
           waBottom: wa ? wa.bottom : 0,
-          innerHeight: window.innerHeight,
+          frameWidth: frame ? frame.width : 0,
+          frameHeight: frame ? frame.height : 0,
+          navCoversH1: overlaps(nav, h1),
+          h1OverlapsSide: overlaps(h1, side),
+          h1OverlapsFrame: overlaps(h1, frame),
+          sideOverlapsFrame: overlaps(side, frame),
+          waOverlapsBtns: overlaps(wa, btns),
         };
       });
 
       expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.innerWidth);
       expect(metrics.waRight).toBeLessThanOrEqual(metrics.innerWidth + 1);
       expect(metrics.waBottom).toBeLessThanOrEqual(metrics.innerHeight + 1);
+      expect(metrics.frameWidth).toBeGreaterThan(150);
+      expect(metrics.frameHeight).toBeGreaterThan(80);
+      expect(metrics.navCoversH1).toBe(false);
+      expect(metrics.h1OverlapsSide).toBe(false);
+      expect(metrics.h1OverlapsFrame).toBe(false);
+      expect(metrics.sideOverlapsFrame).toBe(false);
+      expect(metrics.waOverlapsBtns).toBe(false);
 
       if (vp.hasTouch && vp.width >= 900) {
         await page.locator('#ddb').click();
@@ -243,12 +289,18 @@ test.describe('Drushika Real Estate — All-Device Responsive Matrix', () => {
       if (
         [
           'mobile-390x844',
+          'mobile-land-vivo-800x360',
           'tablet-768x1024',
+          'tablet-land-1180x820',
           'desktop-1366x768',
+          'desktop-1440x900',
           'desktop-2560x1440',
+          'desktop-mode-vivo-land-980x440',
+          'desktop-mode-vivo-land-980x500',
           'desktop-mode-android-980x1700',
         ].includes(vp.name)
       ) {
+        await page.waitForTimeout(1500);
         await page.screenshot({ path: `test-results/screenshots/resp-${vp.name}.png` });
       }
     });

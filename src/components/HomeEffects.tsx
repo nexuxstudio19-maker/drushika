@@ -228,14 +228,7 @@ export default function HomeEffects() {
       }, 7000);
     }
 
-    /* ---------- Scroll scenes ---------- */
-    const prog = (el: HTMLElement | null) => {
-      if (!el) return 0;
-      const r = el.getBoundingClientRect();
-      const denom = Math.max(1, r.height - window.innerHeight);
-      return clamp(-r.top / denom);
-    };
-
+    /* ---------- Scroll scenes (cached layout metrics — zero layout thrashing) ---------- */
     const dark = [proc, $('.tm'), $('#visit')].filter((el): el is HTMLElement => Boolean(el));
     const secs = $$('[data-name]');
     const sheet = $('#sheet');
@@ -253,58 +246,165 @@ export default function HomeEffects() {
       procB: $('#procB'),
     };
 
-    const tick = () => {
+    interface RangeMetric {
+      top: number;
+      bottom: number;
+      name: string;
+    }
+
+    const metrics = {
+      ih: window.innerHeight || 900,
+      iw: window.innerWidth || 1440,
+      heroBottom: window.innerHeight || 900,
+      stmTop: 0,
+      stmDenom: 1,
+      wkTop: 0,
+      wkHeight: 1,
+      wkDenom: 1,
+      procTop: 0,
+      procDenom: 1,
+      svcTop: 0,
+      svcDenom: 1,
+      darkRanges: [] as RangeMetric[],
+      secRanges: [] as RangeMetric[],
+    };
+
+    const measure = () => {
       const sy = window.scrollY;
       const ih = window.innerHeight || 900;
       const iw = window.innerWidth || 1440;
-
+      metrics.ih = ih;
+      metrics.iw = iw;
+      const box = (el: HTMLElement | null) => {
+        if (!el) return { top: 0, height: 0, bottom: 0 };
+        const r = el.getBoundingClientRect();
+        return { top: r.top + sy, height: r.height, bottom: r.bottom + sy };
+      };
       if (heroEl) {
-        const hr = heroEl.getBoundingClientRect();
+        metrics.heroBottom = box(heroEl).bottom;
+      }
+      if (stm) {
+        const b = box(stm);
+        metrics.stmTop = b.top;
+        metrics.stmDenom = Math.max(1, b.height - ih);
+      }
+      if (wk) {
+        const b = box(wk);
+        metrics.wkTop = b.top;
+        metrics.wkHeight = b.height;
+        metrics.wkDenom = Math.max(1, b.height - ih);
+      }
+      if (proc) {
+        const b = box(proc);
+        metrics.procTop = b.top;
+        metrics.procDenom = Math.max(1, b.height - ih);
+      }
+      if (svc) {
+        const b = box(svc);
+        metrics.svcTop = b.top;
+        metrics.svcDenom = Math.max(1, b.height - ih);
+      }
+      metrics.darkRanges = dark.map((d) => {
+        const b = box(d);
+        return { top: b.top, bottom: b.bottom, name: '' };
+      });
+      metrics.secRanges = secs.map((s) => {
+        const b = box(s);
+        return { top: b.top, bottom: b.bottom, name: s.dataset.name || '' };
+      });
+    };
+    measure();
+
+    let lastNw = -1;
+    let lastXt1: boolean | null = null;
+    let lastXt2: boolean | null = null;
+    let lastA = -1;
+    let lastInV: boolean | null = null;
+    let lastApproaching: boolean | null = null;
+    let lastHeroParallax = true;
+    let lastIsDark: boolean | null = null;
+    let lastNavBg: boolean | null = null;
+    let lastActiveSec = -1;
+    let lastY = window.scrollY;
+    const TH = 10;
+
+    const tick = () => {
+      const sy = window.scrollY;
+      const { ih, iw } = metrics;
+
+      // Hero parallax (skip when scrolled past hero)
+      if (heroEl) {
         const hy = clamp(sy / ih);
-        if (heroBg) heroBg.style.transform = `translateY(${hy * 90}px)`;
-        if (heroH) heroH.style.transform = `translateY(${-hy * 70}px)`;
-        const vis = hr.bottom > 80;
+        if (sy <= ih * 1.25 || lastHeroParallax) {
+          if (heroBg) heroBg.style.transform = `translate3d(0, ${hy * 90}px, 0)`;
+          if (heroH) heroH.style.transform = `translate3d(0, ${-hy * 70}px, 0)`;
+          lastHeroParallax = sy <= ih * 1.25;
+        }
+        const vis = metrics.heroBottom - sy > 80;
         if (vis !== heroVis) {
           heroVis = vis;
           hvs.forEach((v, k) => vplay(v, vis && k === hi));
         }
       }
 
-      // Statement: word-by-word highlight + floating tags
+      // Statement: word-by-word highlight + floating tags (only mutate changed words)
       if (stm) {
-        const p = prog(stm);
+        const p = clamp((sy - metrics.stmTop) / metrics.stmDenom);
         const nw = Math.round(p * 1.25 * words.length);
-        words.forEach((w, i) => w.classList.toggle('on', i < nw));
-        $('#xt1')?.classList.toggle('show', p > 0.2);
-        $('#xt2')?.classList.toggle('show', p > 0.55);
+        if (nw !== lastNw) {
+          const lo = lastNw < 0 ? 0 : Math.min(lastNw, nw);
+          const hiIdx = lastNw < 0 ? words.length : Math.max(lastNw, nw);
+          for (let i = lo; i < hiIdx; i++) {
+            words[i]?.classList.toggle('on', i < nw);
+          }
+          lastNw = nw;
+        }
+        const showT1 = p > 0.2;
+        if (showT1 !== lastXt1) {
+          lastXt1 = showT1;
+          $('#xt1')?.classList.toggle('show', showT1);
+        }
+        const showT2 = p > 0.55;
+        if (showT2 !== lastXt2) {
+          lastXt2 = showT2;
+          $('#xt2')?.classList.toggle('show', showT2);
+        }
       }
 
       // Projects: pinned horizontal track
       if (wk && track) {
-        const p = prog(wk);
+        const p = clamp((sy - metrics.wkTop) / metrics.wkDenom);
         const pos = p * (N - 1);
         const a = Math.round(pos);
-        const r = wk.getBoundingClientRect();
-        const inV = r.top < ih && r.bottom > 0;
-        const approaching = r.top < ih + 1200 && r.bottom > -400;
-        const sw = (iw > 900 ? Math.min(ih * 0.28, iw * 0.32) : ih * 0.18) * (16 / 9);
-        const aw = (iw > 900 ? Math.min(ih * 0.4, iw * 0.44) : ih * 0.23) * (16 / 9);
-        const gap = iw * 0.016;
-        track.style.transform = `translateX(${
-          iw / 2 - pos * (sw + gap) - (sw + (aw - sw) * 0.7) / 2
-        }px)`;
+        const top = metrics.wkTop - sy;
+        const bottom = top + metrics.wkHeight;
+        const inV = top < ih && bottom > 0;
+        const approaching = top < ih + 1200 && bottom > -400;
 
-        cards.forEach((c, i) => {
-          c.classList.toggle('act', i === a);
-          const v = c.querySelector<HTMLVideoElement>('video');
-          if (v) {
-            if (approaching && Math.abs(i - a) <= 2) {
-              ensureSrc(v, Math.abs(i - a) <= 1 ? 'auto' : 'metadata');
+        if (approaching || lastApproaching) {
+          const sw = (iw > 900 ? Math.min(ih * 0.28, iw * 0.32) : ih * 0.18) * (16 / 9);
+          const aw = (iw > 900 ? Math.min(ih * 0.4, iw * 0.44) : ih * 0.23) * (16 / 9);
+          const gap = iw * 0.016;
+          const tx = iw / 2 - pos * (sw + gap) - (sw + (aw - sw) * 0.7) / 2;
+          track.style.transform = `translate3d(${tx}px, 0, 0)`;
+          if (infoEl.wkB) infoEl.wkB.style.transform = `scaleX(${p})`;
+        }
+
+        if (a !== lastA || inV !== lastInV || approaching !== lastApproaching) {
+          lastA = a;
+          lastInV = inV;
+          lastApproaching = approaching;
+          cards.forEach((c, i) => {
+            c.classList.toggle('act', i === a);
+            const v = c.querySelector<HTMLVideoElement>('video');
+            if (v) {
+              if (approaching && Math.abs(i - a) <= 2) {
+                ensureSrc(v, Math.abs(i - a) <= 1 ? 'auto' : 'metadata');
+              }
+              vplay(v, inV && i === a);
             }
-            vplay(v, inV && i === a);
-          }
-        });
-        if (infoEl.wkB) infoEl.wkB.style.width = `${p * 100}%`;
+          });
+        }
 
         if (a !== ai && PROJECTS[a]) {
           ai = a;
@@ -327,7 +427,7 @@ export default function HomeEffects() {
 
       // Trust: dark tabbed scene
       if (proc && tabs.length > 0) {
-        const p = prog(proc);
+        const p = clamp((sy - metrics.procTop) / metrics.procDenom);
         const ti = Math.min(tabs.length - 1, Math.floor(p * tabs.length));
         if (ti !== pi) {
           pi = ti;
@@ -335,12 +435,12 @@ export default function HomeEffects() {
           copies.forEach((c, k) => c.classList.toggle('on', k === ti));
           pcs.forEach((c) => c.classList.toggle('on', Number(c.dataset.s) === ti));
         }
-        if (infoEl.procB) infoEl.procB.style.width = `${p * 100}%`;
+        if (infoEl.procB) infoEl.procB.style.transform = `scaleX(${p})`;
       }
 
       // Amenities: expanding accordion
       if (svc && its.length > 0) {
-        const p = prog(svc);
+        const p = clamp((sy - metrics.svcTop) / metrics.svcDenom);
         const k2 = Math.min(its.length - 1, Math.floor(p * its.length));
         if (k2 !== si) {
           si = k2;
@@ -348,27 +448,54 @@ export default function HomeEffects() {
         }
       }
 
-      // Navbar contrast + sheet indicator
-      nav?.classList.toggle('bg', sy > 30);
+      // Navbar contrast + hide-on-scroll + sheet indicator
+      const navBg = sy > 30;
+      if (navBg !== lastNavBg) {
+        lastNavBg = navBg;
+        nav?.classList.toggle('bg', navBg);
+      }
+
+      const checkY = sy + 30;
       const isDark =
         Boolean(nav) &&
         !nav!.classList.contains('open') &&
-        dark.some((d) => {
-          const q = d.getBoundingClientRect();
-          return q.top < 30 && q.bottom > 30;
-        });
-      nav?.classList.toggle('dk', isDark);
+        metrics.darkRanges.some((d) => checkY > d.top && checkY < d.bottom);
+      if (isDark !== lastIsDark) {
+        lastIsDark = isDark;
+        nav?.classList.toggle('dk', isDark);
+        sheet?.classList.toggle('dk', isDark);
+      }
 
-      if (secs.length > 0 && sheet && sheetB && sheetS) {
-        const mid = ih * 0.45;
+      if (metrics.secRanges.length > 0 && sheet && sheetB && sheetS) {
+        const mid = sy + ih * 0.45;
         let activeSec = 0;
-        secs.forEach((s, i) => {
-          const q = s.getBoundingClientRect();
-          if (q.top < mid && q.bottom > mid) activeSec = i;
-        });
-        sheetB.textContent = `0${activeSec}`;
-        sheetS.textContent = secs[activeSec].dataset.name || '';
-        sheet.classList.toggle('dk', isDark);
+        for (let i = 0; i < metrics.secRanges.length; i++) {
+          const r = metrics.secRanges[i];
+          if (mid > r.top && mid < r.bottom) activeSec = i;
+        }
+        if (activeSec !== lastActiveSec) {
+          lastActiveSec = activeSec;
+          sheetB.textContent = `0${activeSec}`;
+          sheetS.textContent = metrics.secRanges[activeSec].name;
+        }
+      }
+
+      if (ready && !nav?.classList.contains('open')) {
+        if (sy <= 12) {
+          nav?.classList.remove('hide');
+          lastY = sy;
+        } else {
+          const d = sy - lastY;
+          if (Math.abs(d) >= TH) {
+            if (d > 0 && sy > 90) {
+              nav?.classList.add('hide');
+              dd?.classList.remove('open');
+            } else if (d < 0) {
+              nav?.classList.remove('hide');
+            }
+            lastY = sy;
+          }
+        }
       }
     };
 
@@ -382,44 +509,14 @@ export default function HomeEffects() {
         });
       }
     };
-    on(window, 'scroll', onScroll, { passive: true });
-    on(window, 'resize', tick);
-    tick();
-
-    /* ---------- Smart navbar: hide on scroll down, return on scroll up ---------- */
-    let lastY = window.scrollY;
-    let nt = false;
-    const TH = 10;
-    const navScroll = () => {
-      nt = false;
-      if (!ready || nav?.classList.contains('open')) return;
-      const y = window.scrollY;
-      if (y <= 12) {
-        nav?.classList.remove('hide');
-        lastY = y;
-        return;
-      }
-      const d = y - lastY;
-      if (Math.abs(d) < TH) return;
-      if (d > 0 && y > 90) {
-        nav?.classList.add('hide');
-        dd?.classList.remove('open');
-      } else if (d < 0) {
-        nav?.classList.remove('hide');
-      }
-      lastY = y;
+    const onResize = () => {
+      measure();
+      onScroll();
     };
-    on(
-      window,
-      'scroll',
-      () => {
-        if (!nt) {
-          nt = true;
-          requestAnimationFrame(navScroll);
-        }
-      },
-      { passive: true }
-    );
+    on(window, 'scroll', onScroll, { passive: true });
+    on(window, 'resize', onResize, { passive: true });
+    on(window, 'load', onResize, { once: true });
+    tick();
     on(nav, 'focusin', () => nav?.classList.remove('hide'));
 
     /* ---------- Mobile menu + project jump links ---------- */

@@ -30,9 +30,7 @@
   padding: 0;
 }
 
-html {
-  scroll-behavior: smooth;
-}
+/* Native wheel scroll stays crisp; programmatic jumps pass behavior: 'smooth' */
 
 body {
   background: var(--bg);
@@ -1018,6 +1016,8 @@ video {
   height: 100%;
   object-fit: cover;
   display: block;
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
 .x-card .k {
@@ -1104,7 +1104,10 @@ video {
   display: block;
   height: 100%;
   background: var(--teal);
-  width: 0;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
 }
 
 /* ==========================================================================

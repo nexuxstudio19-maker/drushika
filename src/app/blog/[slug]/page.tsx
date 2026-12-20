@@ -66,7 +66,7 @@ export default async function BlogDetailPage({
               <p>Schedule a guided site visit or verify RERA details with our team.</p>
             </div>
             <div className="btns">
-              <Link className="solid" href="/#visit">
+              <Link className="solid" href="/?section=visit">
                 Book a site visit
               </Link>
               <Link className="ul" href="/projects">

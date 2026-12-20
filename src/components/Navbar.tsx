@@ -119,7 +119,7 @@ export function Navbar({ initialVisible = false }: { initialVisible?: boolean })
         <Link href="/" onClick={() => setMenuOpen(false)}>
           Home
         </Link>
-        <Link href="/#about" onClick={() => setMenuOpen(false)}>
+        <Link href="/?section=about" onClick={() => setMenuOpen(false)}>
           About
         </Link>
         <div className={`dd${dropdownOpen ? ' open' : ''}`} ref={dropdownRef}>
@@ -159,11 +159,11 @@ export function Navbar({ initialVisible = false }: { initialVisible?: boolean })
         <Link href="/blog" onClick={() => setMenuOpen(false)}>
           Blog
         </Link>
-        <Link href="/#visit" onClick={() => setMenuOpen(false)}>
+        <Link href="/?section=visit" onClick={() => setMenuOpen(false)}>
           Contact
         </Link>
       </nav>
-      <Link className="ul book" href="/#visit">
+      <Link className="ul book" href="/?section=visit">
         Book a site visit
       </Link>
       <button

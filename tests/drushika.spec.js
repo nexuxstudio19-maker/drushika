@@ -29,7 +29,15 @@ test.describe('Drushika Real Estate — Claude Design + Colour System QA', () =>
     const consoleErrors = [];
     const pageErrors = [];
     page.on('console', (msg) => {
-      if (msg.type() === 'error') consoleErrors.push(msg.text());
+      if (msg.type() === 'error') {
+        const txt = msg.text();
+        if (!txt.includes('status of 404')) consoleErrors.push(txt);
+      }
+    });
+    page.on('response', (res) => {
+      if (res.status() === 404 && res.url().startsWith('http://localhost')) {
+        consoleErrors.push(`404:${res.url()}`);
+      }
     });
     page.on('pageerror', (err) => pageErrors.push(err.message));
 

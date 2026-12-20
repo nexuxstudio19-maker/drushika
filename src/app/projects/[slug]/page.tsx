@@ -94,7 +94,7 @@ export default async function ProjectDetailPage({
               <p>Verify layout plans, documents, and plot availability directly with our team.</p>
             </div>
             <div className="btns">
-              <Link className="solid" href="/#visit">
+              <Link className="solid" href="/?section=visit">
                 Book a site visit
               </Link>
               <Link className="ul" href="/projects">

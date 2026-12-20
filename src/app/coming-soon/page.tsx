@@ -34,7 +34,7 @@ export default function ComingSoonPage() {
                 Register your interest with our team to receive updates once official project
                 documents are published.
               </p>
-              <Link className="ul" href="/#visit">
+              <Link className="ul" href="/?section=visit">
                 Enquire for updates ↗
               </Link>
             </div>

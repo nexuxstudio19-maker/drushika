@@ -122,21 +122,31 @@ export default function HomeEffects() {
       if (!canVid || !video) return;
       video.dataset.wantPlay = want ? '1' : '0';
       if (want && !document.hidden) {
+        video.muted = true;
+        video.defaultMuted = true;
+        video.playsInline = true;
         ensureSrc(video, 'auto');
-        if (video.readyState < 2 && !canPlayHandlers.has(video)) {
-          const onCanPlay = () => {
-            canPlayHandlers.delete(video);
+        if (video.readyState >= 2) {
+          if (video.paused) {
+            const p = video.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          }
+        } else if (!canPlayHandlers.has(video)) {
+          const onReady = () => {
             if (video.dataset.wantPlay === '1' && !document.hidden && video.paused) {
+              video.muted = true;
               const p = video.play();
               if (p && typeof p.catch === 'function') p.catch(() => {});
             }
+            if (video.readyState >= 2) {
+              video.removeEventListener('loadeddata', onReady);
+              video.removeEventListener('canplay', onReady);
+              canPlayHandlers.delete(video);
+            }
           };
-          canPlayHandlers.set(video, onCanPlay);
-          video.addEventListener('canplay', onCanPlay, { once: true });
-        }
-        if (video.paused) {
-          const p = video.play();
-          if (p && typeof p.catch === 'function') p.catch(() => {});
+          canPlayHandlers.set(video, onReady);
+          video.addEventListener('loadeddata', onReady);
+          video.addEventListener('canplay', onReady);
         }
       } else if (!video.paused) {
         video.pause();
@@ -459,6 +469,40 @@ export default function HomeEffects() {
     });
     on(window, 'resize', () => {
       if (window.innerWidth > 900) setMenu(false);
+    });
+
+    /* ---------- Clean anchor scrolling without #hash in URL ---------- */
+    const scrollToSectionId = (id: string, smooth = true) => {
+      if (!id || id === 'top') {
+        window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+        return;
+      }
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' });
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const sectionParam = params.get('section');
+    if (sectionParam) {
+      after(() => scrollToSectionId(sectionParam, true), 120);
+      window.history.replaceState(null, '', window.location.pathname);
+    } else if (window.location.hash) {
+      const hashId = window.location.hash.slice(1);
+      after(() => scrollToSectionId(hashId, true), 120);
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+
+    on(document, 'click', (e) => {
+      const link = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!link) return;
+      const href = link.getAttribute('href') || '';
+      if (!href.startsWith('#') || href.length < 2) return;
+      e.preventDefault();
+      setMenu(false);
+      dd?.classList.remove('open');
+      scrollToSectionId(href.slice(1), true);
     });
 
     /* ---------- Full walkthrough dialog ---------- */

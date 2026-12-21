@@ -534,13 +534,60 @@ export default function HomeEffects() {
 
     /* ---------- Mobile menu + project jump links ---------- */
     const burger = $('#burger');
-    const setMenu = (open: boolean) => {
+    const html = document.documentElement;
+    let pushedMenuHistory = false;
+
+    const lockScroll = (locked: boolean) => {
+      html.style.overflow = locked ? 'hidden' : '';
+      body.style.overflow = locked ? 'hidden' : '';
+      html.style.overscrollBehavior = locked ? 'none' : '';
+      body.style.overscrollBehavior = locked ? 'none' : '';
+    };
+
+    const setMenu = (open: boolean, { fromPopState = false, syncHistory = true } = {}) => {
+      const wasOpen = Boolean(nav?.classList.contains('open'));
       nav?.classList.toggle('open', open);
       burger?.setAttribute('aria-expanded', String(open));
       burger?.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-      body.style.overflow = open ? 'hidden' : '';
-      if (open) nav?.classList.remove('hide');
+      lockScroll(open);
+      if (open) {
+        nav?.classList.remove('hide');
+        if (!wasOpen && syncHistory && !window.history.state?.mobileMenu) {
+          window.history.pushState({ ...window.history.state, mobileMenu: true }, '');
+          pushedMenuHistory = true;
+        }
+      } else {
+        if (fromPopState) {
+          pushedMenuHistory = false;
+        } else if (wasOpen && syncHistory && pushedMenuHistory && window.history.state?.mobileMenu) {
+          pushedMenuHistory = false;
+          window.history.back();
+        } else {
+          pushedMenuHistory = false;
+        }
+      }
     };
+
+    on(window, 'popstate', () => {
+      if (nav?.classList.contains('open')) {
+        setMenu(false, { fromPopState: true });
+        dd?.classList.remove('open');
+      }
+    });
+
+    on(
+      document,
+      'touchmove',
+      (e) => {
+        if (!nav?.classList.contains('open')) return;
+        const target = e.target as HTMLElement | null;
+        if (!target?.closest('#menu')) {
+          e.preventDefault();
+        }
+      },
+      { passive: false }
+    );
+
     on(burger, 'click', () => setMenu(!nav?.classList.contains('open')));
     on($('#ddb'), 'click', (e) => {
       e.stopPropagation();
@@ -558,7 +605,7 @@ export default function HomeEffects() {
     });
     $$('.menu a').forEach((a) =>
       on(a, 'click', () => {
-        if (nav?.classList.contains('open')) setMenu(false);
+        if (nav?.classList.contains('open')) setMenu(false, { syncHistory: false });
       })
     );
 
@@ -573,7 +620,7 @@ export default function HomeEffects() {
     cards.forEach((c, i) => on(c, 'click', () => goProject(i)));
     $$('[data-pj]').forEach((b) =>
       on(b, 'click', () => {
-        setMenu(false);
+        setMenu(false, { syncHistory: false });
         dd?.classList.remove('open');
         goProject(Number(b.dataset.pj || 0));
       })
@@ -585,7 +632,7 @@ export default function HomeEffects() {
       }
     });
     on(window, 'resize', () => {
-      if (window.innerWidth > 900) setMenu(false);
+      if (window.innerWidth > 900) setMenu(false, { syncHistory: false });
     });
 
     /* ---------- Clean anchor scrolling without #hash in URL ---------- */
@@ -617,7 +664,7 @@ export default function HomeEffects() {
       const href = link.getAttribute('href') || '';
       if (!href.startsWith('#') || href.length < 2) return;
       e.preventDefault();
-      setMenu(false);
+      setMenu(false, { syncHistory: false });
       dd?.classList.remove('open');
       scrollToSectionId(href.slice(1), true);
     });
@@ -690,7 +737,7 @@ export default function HomeEffects() {
       $$<HTMLVideoElement>('video').forEach((v) => {
         if (!v.paused) v.pause();
       });
-      body.style.overflow = '';
+      lockScroll(false);
       body.classList.remove('go', 'ready');
     };
   }, []);

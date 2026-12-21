@@ -10,13 +10,60 @@ export function Navbar({ initialVisible = false }: { initialVisible?: boolean })
   const dropdownRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : '';
-    if (menuOpen && navRef.current) {
-      navRef.current.classList.remove('hide');
+  const pushedHistoryRef = useRef(false);
+
+  const closeMenu = (syncHistory = true) => {
+    setMenuOpen(false);
+    if (syncHistory && pushedHistoryRef.current && window.history.state?.mobileMenu) {
+      pushedHistoryRef.current = false;
+      window.history.back();
+    } else {
+      pushedHistoryRef.current = false;
     }
+  };
+
+  useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+    html.style.overflow = menuOpen ? 'hidden' : '';
+    body.style.overflow = menuOpen ? 'hidden' : '';
+    html.style.overscrollBehavior = menuOpen ? 'none' : '';
+    body.style.overscrollBehavior = menuOpen ? 'none' : '';
+
+    if (menuOpen) {
+      navRef.current?.classList.remove('hide');
+      if (!window.history.state?.mobileMenu) {
+        window.history.pushState({ ...window.history.state, mobileMenu: true }, '');
+        pushedHistoryRef.current = true;
+      }
+    }
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (!menuOpen) return;
+      const target = e.target as HTMLElement | null;
+      if (!target?.closest('#menu')) {
+        e.preventDefault();
+      }
+    };
+
+    const handlePopState = () => {
+      if (menuOpen) {
+        pushedHistoryRef.current = false;
+        setMenuOpen(false);
+        setDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('touchmove', handleTouchMove, { passive: false });
+    window.addEventListener('popstate', handlePopState);
+
     return () => {
-      document.body.style.overflow = '';
+      html.style.overflow = '';
+      body.style.overflow = '';
+      html.style.overscrollBehavior = '';
+      body.style.overscrollBehavior = '';
+      document.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('popstate', handlePopState);
     };
   }, [menuOpen]);
 
@@ -80,13 +127,13 @@ export function Navbar({ initialVisible = false }: { initialVisible?: boolean })
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setMenuOpen(false);
+        closeMenu(true);
         setDropdownOpen(false);
       }
     };
     const handleResize = () => {
       if (window.innerWidth > 900) {
-        setMenuOpen(false);
+        closeMenu(false);
       }
     };
 
@@ -116,10 +163,10 @@ export function Navbar({ initialVisible = false }: { initialVisible?: boolean })
         <span className="wm">Drushika</span>
       </Link>
       <nav className="menu" id="menu" aria-label="Main">
-        <Link href="/" onClick={() => setMenuOpen(false)}>
+        <Link href="/" onClick={() => closeMenu(false)}>
           Home
         </Link>
-        <Link href="/?section=about" onClick={() => setMenuOpen(false)}>
+        <Link href="/?section=about" onClick={() => closeMenu(false)}>
           About
         </Link>
         <div className={`dd${dropdownOpen ? ' open' : ''}`} ref={dropdownRef}>
@@ -136,11 +183,11 @@ export function Navbar({ initialVisible = false }: { initialVisible?: boolean })
             Projects <i aria-hidden="true">▾</i>
           </button>
           <div className="ddm" id="ddm">
-            <Link href="/projects" onClick={() => setMenuOpen(false)}>
+            <Link href="/projects" onClick={() => closeMenu(false)}>
               All Projects
             </Link>
             {NAV_PROJECTS.map((project) => (
-              <Link key={project.name} href={project.href} onClick={() => setMenuOpen(false)}>
+              <Link key={project.name} href={project.href} onClick={() => closeMenu(false)}>
                 {project.name}
               </Link>
             ))}
@@ -149,17 +196,17 @@ export function Navbar({ initialVisible = false }: { initialVisible?: boolean })
                 key={project.name}
                 className="soon"
                 href={project.href}
-                onClick={() => setMenuOpen(false)}
+                onClick={() => closeMenu(false)}
               >
                 {project.name} (Coming Soon)
               </Link>
             ))}
           </div>
         </div>
-        <Link href="/blog" onClick={() => setMenuOpen(false)}>
+        <Link href="/blog" onClick={() => closeMenu(false)}>
           Blog
         </Link>
-        <Link href="/?section=visit" onClick={() => setMenuOpen(false)}>
+        <Link href="/?section=visit" onClick={() => closeMenu(false)}>
           Contact
         </Link>
       </nav>
@@ -173,7 +220,7 @@ export function Navbar({ initialVisible = false }: { initialVisible?: boolean })
         aria-label={menuOpen ? 'Close menu' : 'Open menu'}
         aria-expanded={menuOpen}
         aria-controls="menu"
-        onClick={() => setMenuOpen((prev) => !prev)}
+        onClick={() => (menuOpen ? closeMenu(true) : setMenuOpen(true))}
       >
         <b />
         <b />
